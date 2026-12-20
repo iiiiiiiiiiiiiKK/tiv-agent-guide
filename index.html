@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>用 AI Agent 复刻爆款 TikTok · oAdam 新新</title>
+<meta name="theme-color" content="#0e0e10">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#fbfbfc;--ink:#16161a;--mut:#71717a;--line:#e8e8ec;--card:#fff;--accent:#5b5bd6;--accent2:#0ea5a4;--code:#17171c;--codeink:#e9e9ef;--e:cubic-bezier(.32,.72,0,1)}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:Inter,-apple-system,"PingFang SC","Noto Sans Thai","Noto Sans JP","Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+[hidden]{display:none!important}
+button,input,select{font:inherit}
+
+/* ============ GATE ============ */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden;background:#f4efe6;background-image:radial-gradient(#00000012 1px,transparent 1px);background-size:22px 22px}
+#gate:before,#gate:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:float 9s var(--e) infinite alternate}
+#gate:before{width:300px;height:300px;left:-90px;top:-80px;background:radial-gradient(circle at 30% 30%,#ffd9c7,#ffb38a55 60%,transparent)}
+#gate:after{width:360px;height:360px;right:-110px;bottom:-120px;background:radial-gradient(circle at 60% 40%,#c9d9ff,#93b4ff55 60%,transparent)}
+@keyframes float{to{transform:translate(24px,-30px) scale(1.08)}}
+.gcard{position:relative;z-index:1;width:min(100%,520px);background:#ffffffd9;backdrop-filter:blur(18px) saturate(160%);border:1px solid #ffffff;border-radius:28px;padding:34px 30px 30px;box-shadow:0 30px 70px -30px #6b5b3f55}
+.gtop{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;letter-spacing:-.02em}
+.gtop img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#ddd}
+.glang{margin-left:auto;border:1px solid #0002;background:#fff;border-radius:999px;padding:7px 10px;font-size:13px;color:#444;cursor:pointer}
+.gkick{margin-top:24px;font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;color:#8a7a5f;text-transform:uppercase}
+.gh1{margin-top:10px;font-size:clamp(26px,6vw,34px);line-height:1.15;letter-spacing:-.035em;font-weight:700}
+.gsub{margin-top:10px;font-size:14.5px;line-height:1.6;color:#6b6355}
+.gsteps{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.gstep{border:1px solid #00000010;background:#ffffffb8;border-radius:18px;padding:16px 16px 15px;transition:border-color .3s,box-shadow .3s,opacity .3s}
+.gstep.on{border-color:#5b5bd655;box-shadow:0 10px 26px -18px #5b5bd6aa;background:#fff}
+.gstep.done{opacity:.62}
+.gnum{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#16161a;color:#fff;font:600 11px/1 "JetBrains Mono",monospace}
+.gstep h3{margin-top:9px;font-size:15.5px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gstep p{margin-top:5px;font-size:13px;line-height:1.55;color:#837a6b}
+.quick{font-size:.92em;color:var(--accent);font-weight:700;border-bottom:1px dashed var(--accent);white-space:nowrap}
+.quick:hover{color:var(--ink);border-color:var(--ink)}
+.grow{display:flex;gap:8px;margin-top:12px}
+.grow input{flex:1;min-width:0;border:1px solid #0002;background:#fff;border-radius:12px;padding:11px 13px;font-size:13.5px;outline:none}
+.grow input:focus{border-color:#5b5bd6}
+.gbtn{border:0;border-radius:12px;padding:0 16px;font-weight:650;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,#5b5bd6,#7b5bd6);color:#fff;white-space:nowrap;transition:transform .2s var(--e),opacity .2s}
+.gbtn:active{transform:scale(.96)}
+.gbtn.ghost{background:#16161a}
+.gbtn:disabled{opacity:.4;cursor:not-allowed}
+.ghint{margin-top:7px;font-size:12px;color:#a09788;min-height:16px}
+.ghint.ok{color:#0a8f6a}
+.gfoot{margin-top:20px;text-align:center;font-size:11.5px;color:#a69d8e}
+
+/* ============ APP ============ */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px clamp(16px,4vw,32px);background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:-.02em}
+.brand img{width:26px;height:26px;border-radius:50%;object-fit:cover}
+.brand span{color:var(--mut);font-weight:500}
+.topbar .sp{flex:1}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;font-size:13px;color:var(--ink);cursor:pointer}
+.tbtn:hover{border-color:#5b5bd6}
+select.lang{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font-size:13px;cursor:pointer}
+.layout{max-width:1120px;margin:0 auto;padding:36px clamp(16px,4vw,32px) 90px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:44px;align-items:start}
+.side{position:sticky;top:76px}
+.side h4{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--mut);text-transform:uppercase;margin-bottom:12px}
+.side a{display:block;padding:7px 10px;border-radius:9px;font-size:13.5px;color:#52525b;line-height:1.35;transition:.2s}
+.side a:hover{background:#f1f1f4;color:var(--ink)}
+.side a.act{background:#5b5bd612;color:var(--accent);font-weight:600}
+.side .mini{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);line-height:1.6}
+.side .mini a{display:inline;padding:0;color:var(--accent);font-weight:600}
+main{min-width:0}
+.hero .kick{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.13em;color:var(--accent);text-transform:uppercase}
+.hero h1{margin-top:12px;font-size:clamp(34px,6.4vw,52px);line-height:1.08;letter-spacing:-.045em;font-weight:700;max-width:20ch}
+.hero .sub{margin-top:16px;font-size:17px;line-height:1.6;color:#5c5c66;max-width:62ch}
+.intro{margin-top:26px;border-left:2px solid var(--accent);padding-left:18px;display:flex;flex-direction:column;gap:12px}
+.intro p{font-size:16px;line-height:1.72;color:#3f3f47}
+.sec{margin-top:58px;scroll-margin-top:80px}
+.sec .n{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--accent2)}
+.sec h2{margin-top:10px;font-size:clamp(24px,4vw,31px);line-height:1.18;letter-spacing:-.035em;font-weight:700}
+.sec>h3{margin-top:26px;font-size:18px;font-weight:650;letter-spacing:-.02em}
+.blk{margin-top:16px}
+.blk>p{font-size:15.5px;line-height:1.72;color:#494952}
+.blk>p strong{color:var(--ink);font-weight:650}
+.tag{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-bottom:10px;display:block}
+/* list */
+.ul{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 20px}
+.ul li{list-style:none;position:relative;padding-left:20px;font-size:15px;line-height:1.65;color:#45454e}
+.ul li+li{margin-top:9px}
+.ul li:before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+/* table */
+.tw{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--mut);background:#f7f7f9;padding:13px 15px;letter-spacing:.02em}
+td{padding:13px 15px;border-top:1px solid var(--line);line-height:1.5;vertical-align:top;color:#3d3d46}
+td:first-child{font-weight:650;color:var(--ink);white-space:nowrap}
+tr:nth-child(even) td{background:#fcfcfd}
+/* code */
+.code{position:relative;margin-top:16px;background:var(--code);color:var(--codeink);border-radius:16px;padding:18px 18px;font:500 13px/1.7 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.code .cp{position:absolute;top:10px;right:10px;border:0;background:#ffffff12;color:#cfcfd8;border-radius:8px;padding:6px 9px;font:600 11px/1 Inter,sans-serif;cursor:pointer}
+.code .cp:hover{background:#ffffff22;color:#fff}
+.code .cp.done{color:#4ade80}
+/* prompt block */
+.pm{position:relative;margin-top:18px;border:1px solid #5b5bd633;background:linear-gradient(160deg,#f6f5ff,#fbfbff);border-radius:18px;padding:20px 20px 18px}
+.pm .pl{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.pm .cp{margin-left:auto;border:0;background:#5b5bd61a;color:var(--accent);border-radius:8px;padding:6px 9px;font:600 11px/1 Inter,sans-serif;cursor:pointer}
+.pm .cp:hover{background:#5b5bd62e}
+.pm .cp.done{color:#0a8f6a}
+.pm pre{margin-top:13px;font:400 13.2px/1.75 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#26262e}
+.pm .ul{margin-top:14px;background:#ffffffa8;border-color:#5b5bd622}
+.pm .ul li{font-size:14px}
+/* tests */
+.tests{margin-top:18px;display:flex;flex-direction:column;gap:14px}
+.test{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px}
+.test video{width:112px;flex:none;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#eee}
+.test .tb{min-width:0}
+.test .tt{font-size:16px;font-weight:680;letter-spacing:-.02em}
+.test .lv{display:inline-block;margin-top:6px;font:600 11px/1 "JetBrains Mono",monospace;padding:5px 8px;border-radius:7px;background:#f0f0f4;color:#555}
+.test .mt{margin-left:8px;font:500 11px/1 "JetBrains Mono",monospace;color:var(--mut)}
+.test .td{margin-top:9px;font-size:14px;line-height:1.6;color:#4b4b54}
+/* red CTA card */
+.reco{margin-top:56px;border:1px solid #00000012;border-radius:22px;padding:28px;background:linear-gradient(150deg,#fff,#f4f2ff 60%,#eff7f7);box-shadow:0 20px 40px -28px #5b5bd677}
+.reco .tag{color:var(--accent)}
+.reco h3{font-size:23px;font-weight:700;letter-spacing:-.03em;margin-top:8px;max-width:34ch}
+.reco p{font-size:15px;line-height:1.68;color:#51515b;margin-top:12px;max-width:62ch}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:#16161a;color:#fff;border-radius:12px;padding:13px 18px;font-weight:650;font-size:14.5px;transition:transform .2s var(--e)}
+.cta:active{transform:scale(.97)}
+.cta b{font-size:17px;line-height:1}
+.fin{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:#9a9aa3}
+.fin a{color:var(--accent);font-weight:650;border-bottom:1px dashed var(--accent)}
+@media(max-width:860px){.layout{grid-template-columns:1fr;gap:24px}.side{position:static}.side nav{display:none}.side.open nav{display:block}.side .mini{display:none}}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="gcard">
+    <div class="gtop"><img src="https://pbs.twimg.com/profile_images/2113759611501281280/8ONcbTIk.jpg" alt="oAdam"><span>oAdam 新新</span>
+      <select class="glang" id="glang" aria-label="Language">
+        <option value="zh" selected>中文</option><option value="en">English</option><option value="th">ไทย</option><option value="ja">日本語</option><option value="ko">한국어</option>
+      </select>
+    </div>
+    <div class="gkick" id="gkick"></div>
+    <h1 class="gh1" id="gh1"></h1>
+    <p class="gsub" id="gsub"></p>
+    <div class="gsteps">
+      <div class="gstep" id="gs1">
+        <span class="gnum">1</span>
+        <h3 id="gs1t"></h3><p id="gs1d"></p>
+        <div class="grow"><input id="link" type="text" placeholder=""><button class="gbtn" id="paste"></button></div>
+        <div class="ghint" id="hint1"></div>
+      </div>
+      <div class="gstep" id="gs2">
+        <span class="gnum">2</span>
+        <h3 id="gs2t"></h3><p id="gs2d"></p>
+        <div class="grow"><button class="gbtn ghost" id="follow" style="width:100%"></button></div>
+        <div class="ghint" id="hint2"></div>
+      </div>
+      <div class="gstep" id="gs3">
+        <span class="gnum">3</span>
+        <h3 id="gs3t"></h3><p id="gs3d"></p>
+        <div class="grow"><button class="gbtn" id="unlock" style="width:100%" disabled></button></div>
+        <div class="ghint" id="hint3"></div>
+      </div>
+    </div>
+    <div class="gfoot" id="gfoot"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand"><img src="https://pbs.twimg.com/profile_images/2113759611501281280/8ONcbTIk.jpg" alt="oAdam"><span>oAdam 新新</span></div>
+    <div class="sp"></div>
+    <button class="tbtn" id="tocbtn">☰ <span id="toctxt"></span></button>
+    <select class="lang" id="lang" aria-label="Language">
+      <option value="zh" selected>中文</option><option value="en">English</option><option value="th">ไทย</option><option value="ja">日本語</option><option value="ko">한국어</option>
+    </select>
+  </header>
+  <div class="layout">
+    <aside class="side" id="side">
+      <h4 id="tochl"></h4>
+      <nav id="nav"></nav>
+      <div class="mini" id="mini"></div>
+    </aside>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+const X_URL='https://x.com/0xkillcoin';
+const QUICK_URL='https://x.com/0xkillcoin/status/2134224973275504922';
+const AVATAR='https://pbs.twimg.com/profile_images/2113759611501281280/8ONcbTIk.jpg';
+
+const D={
+zh:{
+ ui:{kick:'解锁完整指南',gh1:'用 AI Agent 复刻一条爆款 TikTok',gsub:'三步解锁 · 8 章完整 playbook · 5 段可直接复制的指令',s1t:'复制 X 上任意帖子的链接',s1d:'粘贴一条帖子链接来解锁 ',quick:'[快速获取]',ph:'粘贴 X 帖子链接…',paste:'记录链接',s2t:'关注 oAdam 新新',s2d:'关注后回来继续下一步',follow:'关注 @oAdam 新新 →',s3t:'解锁完整指南',s3d:'查看全部 8 章 + 可复制指令',unlock:'解锁指南 →',hint1:'先记录一条链接',hint1ok:'链接已记录 ✓',hint2:'等你关注后回来',hint2ok:'已关注 ✓',hint3:'完成前两步即可解锁',gfoot:'内容来自 Tiv 的公开 playbook · 排版与翻译由 oAdam 新新 整理',toc:'目录',minia:'回到 X 主页',minib:'快速获取帖子'},
+ kicker:'免费指南 · 帮你复刻爆款 TikTok 的 AI Agent',
+ title:'用 AI Agent 复刻一条爆款 TikTok',
+ sub:'这个 Agent 到底帮你做了什么，以及你如何亲手搭一个。它的指令、工具、边界，还有它必须通过的三项测试。',
+ intro:["嗨，我是 Tiv。你是从那条「帮你重做 TikTok 的 Agent」帖子过来的。这里告诉你幕后到底发生了什么。","粘贴链接只是最简单的那一步。背后有人在看片、有人在写脚本、有人在拍摄、有人在剪辑。而 Agent 就是一个 AI，它把这些环节串成一条链，你不用在每一步之间来回复制粘贴。","我会把它一块一块拆开给你看，让你也能搭出自己的。看完你就能分辨：哪些 Agent 是真干活，哪些只是装样子。"],
+ tocLabel:'本指南目录',
+ toc:['贴入链接后它自动串联的 7 个步骤','一个 Agent 的五个部件','它的指令文件','它的工具：一个动作一个脚本','把它变成一条可重复调用的命令','让它从错误中学习','它必须通过的 3 项测试','它会在哪里出问题'],
+ secs:[
+  {n:'01',h:'贴入链接后它自动串联的 7 个步骤',blocks:[
+   {k:'table',head:['步骤','它做什么','做漏了会怎样'],rows:[['1. 下载','完整视频，含音频。','只能靠文案脑补其余画面。'],['2. 看片','每秒两帧，按顺序看。','会漏掉产品出现的那一刻。'],['3. 听音','逐字转录，带时间戳。','台词和画面对不上。'],['4. 拆解','分清什么让视频爆、什么属于别家品牌。','只抄了选题，没抄到爆点机制。'],['5. 改写','按你的业务重写脚本，镜头和时长一一对应。','广告做得很精致，却毫无看头。'],['6. 生成','逐镜生成，保持同一个人物。','生成到一半脸就变了。'],['7. 剪辑+自检','合成、加字幕，然后对比原片。','看都没看就说做完了。']],foot:'普通聊天机器人只能做第 5 步。Agent 七步全做，需要你决策时还会主动停下。这就是全部区别。'}
+  ]},
+  {n:'02',h:'一个 Agent 的五个部件',blocks:[
+   {k:'ul',label:'需要五样东西',items:['大脑。Claude，负责阅读、决策、把所有环节串起来。','指令。一个文件，写明怎么干活、哪些严禁碰。','工具。每个动作配一个小脚本：下载、看片、生成、剪辑。','记忆。你的需求简报，加上上次哪些成了、哪些砸了。','暂停点。在花钱之前必须等你批准的时刻。']},
+   {k:'p',v:'大多数让人失望的 Agent 只有大脑，别的一无所有。我们先装大脑，再把其余补上。'},
+   {k:'code',v:'npm install -g @anthropic-ai/claude-code\nbrew install ffmpeg yt-dlp'},
+   {k:'code',v:'mon-agent/\n|-- CLAUDE.md\n|-- brief.txt\n|-- memoire.md\n|-- outils/\n|-- videos/\n\'-- .env'},
+   {k:'p',v:'CLAUDE.md 是 Claude 每次打开文件夹都会重读的文件。生成用的 API key 放进 .env，绝不要贴在聊天里。'}
+  ]},
+  {n:'03',h:'它的指令文件',blocks:[
+   {k:'p',v:'这是最重要的一块。像给新同事讲流程一样，把它该怎么做写下来。复制进 CLAUDE.md 再按自己的情况改。'},
+   {k:'pm',label:'CLAUDE.MD',v:'你的任务：给你一条爆款视频的链接，你按 brief.txt 里描述的业务把它重做一遍。\n\n开工前先重读 brief.txt 和 memoire.md。\n1. 下载视频。失败就停下，向我要文件。\n2. 逐帧看，每秒 2 帧。转录音频。\n3. 逐秒写出剪辑点。看不清就写「看不见」。\n4. 按相同的镜头数量和时长写脚本。\n5. STOP。把脚本和要生成的秒数给我看，等我批准。\n6. 生成 3 版起始图。STOP。我来选一版。\n7. 生成镜头、剪辑、加字幕。\n8. 和原片逐帧对比，列出缺陷并标上时间戳。\n\n严禁：复用别家品牌的人脸、音乐或 logo。承诺 brief.txt 里没有的东西。没看完成片就说做完了。',notes:['两行 STOP 比其他所有内容都值钱。没有它们，Agent 会在你还没读过的脚本上开始烧钱。','把禁止事项写清楚。你没写下来的，它迟早都会干。']}
+  ]},
+  {n:'04',h:'它的工具：一个动作一个脚本',blocks:[
+   {k:'p',v:'Claude 能自己写工具。一个一个要，每个都测过再往下走。'},
+   {k:'table',head:['工具','输入','输出'],rows:[['download','一条链接','视频和音频'],['watch','一个视频','逐帧画面，带时间戳'],['listen','音频文件','逐字文本，带时间'],['generate','起始图、一句话、时长','一个镜头'],['edit','一堆镜头','带字幕的成片'],['compare','两个视频','并排对照']]},
+   {k:'pm',label:'PROMPT 1 · 工具',v:'在 outils/ 里给我写一个只做一件事的工具：接收视频链接，用 yt-dlp 下载到 videos/，再用 ffmpeg 提取音频。失败就用一句话说明原因。用这条链接测试：[LINK]。先给我看生成的文件，再说它能用。'},
+   {k:'p',v:'其余五个工具照样提需求。生成工具最费时间，因为每家服务商处理图片和文字的方式都不一样。'},
+   {k:'pm',label:'PROMPT 2 · 生成工具',v:'读 [PROVIDER] 的文档。在 outils/ 里写一个工具：接收起始图、一句话、一个动作和时长，输出一个视频镜头。key 放 .env。每次调用前先显示请求的时长。调用失败就重试一次，然后停止。把每次调用、时长和结果记进 videos/suivi.csv。',notes:['「只重试一次」，能防止你在睡觉时连着为十次失败买单。']}
+  ]},
+  {n:'05',h:'把它变成一条可重复调用的命令',blocks:[
+   {k:'p',v:'跑通之后，把方法固化成一个 skill。它是一个文件夹，当你的请求匹配时 Claude 会自动加载。'},
+   {k:'pm',label:'PROMPT 3 · SKILL',v:'把 CLAUDE.md 里的方法做成 .claude/skills/refaire-video/SKILL.md 这个 skill。description 必须写清什么时候用：只要我给你一条要重做的视频链接就用。保留两个 STOP 点。把工具放进 skill 文件夹。然后开一个新对话，只贴一条链接来测试它。'},
+   {k:'p',v:'从那以后，贴一条链接就够了。你也可以通过 MCP 把现成服务接到 Agent 上——那是给 Claude 装工具的标准插头。'},
+   {k:'code',v:'claude mcp add --transport http NAME https://URL'},
+   {k:'p',v:'一个好的 MCP 能一次替掉好几个工具。MCP 装太多反而会搞晕 Agent，让它不知道同一件事该用两种方式里的哪一种。'}
+  ]},
+  {n:'06',h:'让它从错误中学习',blocks:[
+   {k:'p',v:'Agent 每次对话都从零开始。你不写下来，它下周还会犯同样的错。'},
+   {k:'pm',label:'PROMPT 4 · 记忆',v:'每条视频收尾时，往 memoire.md 加 3 行：我改了什么、我否掉了什么、下次要记住的规则。如果新规则和旧规则冲突，保留新的、删掉旧的。总共别超过 50 行。'},
+   {k:'p',v:'这份记忆会让它一条视频接一条视频地，越来越贴近你的工作方式。'}
+  ]},
+  {n:'07',h:'它必须通过的 3 项测试',blocks:[
+   {k:'p',v:'别一上来就给它真实项目。先让它重做这三条视频，从易到难。'},
+   {k:'tests',items:[
+    {title:'测试 1. 单镜头，无台词',level:'简单',meta:'Equals · 9 秒 · 7000 万播放',desc:'一个人站在镜子前，屏幕上一句话。这条都做砸，问题出在你的指令上。',video:'https://thecreativesystem.io/espace/lmx/gv2equals.mp4'},
+    {title:'测试 2. 有剪辑，有屏幕',level:'中等',meta:'Bump · 15 秒 · 4200 万播放',desc:'它得看出卡片在 2.4 秒出现，并向你要真实屏幕素材。如果它自己编了个界面，就加一条规则禁止。',video:'https://thecreativesystem.io/espace/lmx/gv2bump.mp4'},
+    {title:'测试 3. 对话 + 产品出镜',level:'困难',meta:'Tolan · 24 秒 · 6900 万播放',desc:'两个声音、一镜到底、屏幕有交互。这一条节奏都稳得住，你的 Agent 就能上岗了。',video:'https://thecreativesystem.io/espace/lmx/gv2tolan.mp4'}],
+    prompt:{label:'PROMPT 5 · 考试',v:'按我的业务重做这条视频：[LINK]。最后给每项打 10 分制分数，并标出扣分的时间点：节奏一致、产品同一时刻出现、全程同一个人、手部和文字干净、字幕同步。任何一项低于 7 分，就告诉我要改 CLAUDE.md 里的哪条指令。'}}
+  ]},
+  {n:'08',h:'它会在哪里出问题',blocks:[
+   {k:'flist',label:'故障 → 修复',items:['它描述了一条根本没打开的视频 → 让它列出看过的帧，并附时间戳。','下载被拦 → 你手动下载，把文件给它。','它跳过 STOP 直接生成 → 把 STOP 单独一行、全大写写回去。','镜头之间人物变了 → 在工具里强制用同一张起始图，而不是靠提示词。','生成崩了还照样扣钱 → 只重试一次，并记录每一次调用。','字幕逐渐对不上 → 先剪掉静音再转录，顺序别反。','做到一半忘了你的简报 → 让它在写脚本前和剪辑前都重读 brief.txt。','没音频还说做完了 → 让它检查成片的时长和音轨。','服务商换了模型 → 下一条视频前重跑那 3 项测试。']},
+   {k:'p',v:'最后这条谁都防不住。Agent 搭一次，之后每周都得维护。'}
+  ]}
+ ],
+ reco:{tag:'捷径',h3:'现成的 Agent，不用你搭',ps:['你刚看完了指令、六个工具、暂停点、记忆机制和测试。就算搭好了，还得每周维护。','说实话，你可以自己搭。但我不骗你，比看起来难多了。做好几周的准备，Agent 才真正能用。','我自己用 Pamelys。贴一条视频链接、描述你的业务、开工前批准脚本，就能拿回剪好的成片。你如果已经在用 Claude，还可以把它接到 Pamelys 上。','不管怎样，先收藏这份指南动手干。最好的开始时间就是现在。'],btn:'复刻一条视频',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
+ finBefore:'所列视频播放量为记录时数据，其中有多少来自付费推广我无从得知。品牌仅作示例。指南作者：',finAfter:'。'}
+,
+en:{
+ ui:{kick:'UNLOCK THE FULL PLAYBOOK',gh1:'Duplicate a TikTok that worked with an AI agent',gsub:'3 steps to unlock · 8 chapters · 5 copy-ready prompts',s1t:'Copy the link of any post on X',s1d:'Paste a post link to unlock ',quick:'[Quick link]',ph:'Paste an X post link…',paste:'Save link',s2t:'Follow oAdam on X',s2d:'Follow, then come back for the next step',follow:'Follow @oAdam →',s3t:'Unlock the full guide',s3d:'8 chapters + copy-ready prompts',unlock:'Unlock guide →',hint1:'Save a link first',hint1ok:'Link saved ✓',hint2:'Come back after following',hint2ok:'Followed ✓',hint3:'Finish steps 1 & 2 to unlock',gfoot:'Content by Tiv · layout & translation by oAdam',toc:'Contents',minia:'Back to X',minib:'Quick post link'},
+ kicker:'Free playbook · the agent that duplicates a TikTok',
+ title:'Duplicate a TikTok that worked with an AI agent',
+ sub:'What the agent does for you, and how to build your own. Its instructions, tools, limits, and the tests it needs to pass.',
+ intro:["Hey, it's Tiv. You came from the post about the agent that remakes a TikTok for you. Here's what happens behind the scenes.","Pasting a link is the easy part. Behind it, there's someone watching, someone writing, someone filming, and someone editing. An agent is an AI that chains all of that together without you copying and pasting between every step.","I'll show you how it's built, piece by piece, so you can build your own. Then you'll know how to spot an agent that does the work from one that just pretends."],
+ tocLabel:'IN THIS GUIDE',
+ toc:['The 7 steps it chains together after the link','The pieces of an agent','Its instructions','Its tools, one per action','Turn it into a command you can rerun','Teach it from its mistakes','The 3 tests it needs to pass','Where it breaks'],
+ secs:[
+  {n:'01',h:'The 7 steps it chains together after the link',blocks:[
+   {k:'table',head:['Step','What it does','If it misses'],rows:[['1. Download','The full video, with audio.','It works from the caption and makes up the rest.'],['2. Watch','Two images per second, in order.','It misses the moment when the product appears.'],['3. Listen','Every word, with its timestamp.','The dialogue is out of sync.'],['4. Sort','What makes the video work, and what belongs to the other brand.','It copies the topic, not the mechanics.'],['5. Rewrite','The script for your business, with the same shots and durations.','A polished ad that looks like nothing.'],['6. Generate','Every shot, with the same person.','The face changes along the way.'],['7. Edit and check','The assembly, the subtitles, then the comparison.','It says it\'s done without watching.']],foot:'A regular chat can do step 5. An agent does all seven, and stops when it needs you. That\'s the whole difference.'}
+  ]},
+  {n:'02',h:'The pieces of an agent',blocks:[
+   {k:'ul',label:'YOU NEED FIVE',items:['A brain. Claude, which reads, decides, and chains everything together.','Instructions. A file that says how to work and what\'s forbidden.','Tools. A small script for each action: download, watch, generate, edit.','Memory. Your brief, plus what worked or failed last time.','Stop points. Moments when it waits for your approval before spending money.']},
+   {k:'p',v:'Most disappointing agents have the brain and nothing else. We install the brain, then add the rest.'},
+   {k:'code',v:'npm install -g @anthropic-ai/claude-code\nbrew install ffmpeg yt-dlp'},
+   {k:'code',v:'mon-agent/\n|-- CLAUDE.md\n|-- brief.txt\n|-- memoire.md\n|-- outils/\n|-- videos/\n\'-- .env'},
+   {k:'p',v:'CLAUDE.md is the file Claude rereads every time you open the folder. Your generation key goes in .env, never in the chat.'}
+  ]},
+  {n:'03',h:'Its instructions',blocks:[
+   {k:'p',v:'This is the most important piece. Write down how it should work, like you\'re explaining it to a new teammate. Copy it into CLAUDE.md and adapt it.'},
+   {k:'pm',label:'CLAUDE.MD',v:'Your job: you\'re given the link to a video that worked, and you remake it for the business described in brief.txt.\n\nBefore anything else, reread brief.txt and memoire.md.\n1. Download the video. If it fails, stop and ask for the file.\n2. Look at every frame, 2 per second. Transcribe the audio.\n3. Write out the cut second by second. If you can\'t see it, write "not visible."\n4. Write the script with the same number of shots and the same durations.\n5. STOP. Show me the script and the number of seconds to generate. Wait for my approval.\n6. Generate a starting image in 3 variations. STOP. I\'ll choose one.\n7. Generate the shots, edit them, and add the subtitles.\n8. Compare it with the original frame by frame and list the flaws with their timestamps.\n\nForbidden: reuse the other brand\'s face, music, or logo. Promise something that\'s not in brief.txt. Say it\'s done without watching the final video.',notes:['The two STOP lines are worth more than everything else. Without them, the agent spends money on a script you\'ve never read.','Write the forbidden things out clearly. Whatever you don\'t write down, it eventually does.']}
+  ]},
+  {n:'04',h:'Its tools, one per action',blocks:[
+   {k:'p',v:'Claude can write its own tools. Ask for them one at a time, and test each one before moving on.'},
+   {k:'table',head:['Tool','It receives','It outputs'],rows:[['download','A link','The video and its audio'],['watch','A video','The frames, with their timestamps'],['listen','An audio file','The text, word for word, with the timing'],['generate','An image, a sentence, a duration','A shot'],['edit','Shots','The finished video with subtitles'],['compare','Two videos','The two side by side']]},
+   {k:'pm',label:'PROMPT 1 · THE TOOLS',v:'Write me a tool in outils/ that does one thing: take a video link, download it with yt-dlp into videos/, and extract its audio with ffmpeg. If it fails, it must say why in one sentence. Test it on this link: [LINK]. Show me the resulting file before saying it works.'},
+   {k:'p',v:'Make the same request for the other five. The generation tool takes the longest because every provider handles images and text differently.'},
+   {k:'pm',label:'PROMPT 2 · THE GENERATION TOOL',v:'Read the [PROVIDER] documentation. Write a tool in outils/ that takes a starting image, a sentence, an action, and a duration, then outputs a video shot. The key goes in .env. Before every call, it displays the requested duration. If a call fails, it retries once, then stops. It logs every call, its duration, and its result in videos/suivi.csv.',notes:['"Just once" is what keeps you from paying for ten failures in a row while you sleep.']}
+  ]},
+  {n:'05',h:'Turn it into a command you can rerun',blocks:[
+   {k:'p',v:'Once it\'s working, put the method in a skill. It\'s a folder Claude loads automatically when your request matches it.'},
+   {k:'pm',label:'PROMPT 3 · THE SKILL',v:'Turn the method in CLAUDE.md into a skill at .claude/skills/refaire-video/SKILL.md. The description must say when to use it: whenever I give you a link to a video to remake. Keep both stop points. Put the tools in the skill folder. Then test it in a new conversation where I paste just a link.'},
+   {k:'p',v:'From then on, pasting a link is enough. You can also connect ready-made services to your agent through MCP, the standard plug for giving Claude a tool.'},
+   {k:'code',v:'claude mcp add --transport http NAME https://URL'},
+   {k:'p',v:'A well-built MCP can replace several tools at once. Too many MCPs confuse the agent, leaving it unsure which of two ways to do the same thing to use.'}
+  ]},
+  {n:'06',h:'Teach it from its mistakes',blocks:[
+   {k:'p',v:'An agent starts from scratch in every conversation. If you don\'t write anything down, it makes the same mistake the following week.'},
+   {k:'pm',label:'PROMPT 4 · THE MEMORY',v:'At the end of each video, add 3 lines to memoire.md: what I corrected, what I rejected, and the rule to remember next time. If a rule contradicts an older one, keep the newest and delete the other. Stay under 50 lines.'},
+   {k:'p',v:'This memory is what brings it closer to the way you work, video after video.'}
+  ]},
+  {n:'07',h:'The 3 tests it needs to pass',blocks:[
+   {k:'p',v:'Don\'t give it your real campaign right away. Have it remake these three videos, from easiest to hardest.'},
+   {k:'tests',items:[
+    {title:'Test 1. One shot, no speech',level:'Easy',meta:'Equals · 9s · 70M views',desc:'One person in front of a mirror and one sentence on screen. If it misses this one, the problem is in your instructions.',video:'https://thecreativesystem.io/espace/lmx/gv2equals.mp4'},
+    {title:'Test 2. Cuts and a screen',level:'Medium',meta:'Bump · 15s · 42M views',desc:'It needs to see that the card appears at 2.4 seconds and ask you for your real screen. If it makes up an interface, add a rule forbidding that.',video:'https://thecreativesystem.io/espace/lmx/gv2bump.mp4'},
+    {title:'Test 3. Dialogue with the product',level:'Hard',meta:'Tolan · 24s · 69M views',desc:'Two voices, one continuous movement, and a screen that responds. If the pacing holds here, your agent is ready.',video:'https://thecreativesystem.io/espace/lmx/gv2tolan.mp4'}],
+    prompt:{label:'PROMPT 5 · THE EXAM',v:'Remake this video for my business: [LINK]. At the end, give yourself a score out of 10 for each point, with the timestamp where it falls short: same pacing, product appears at the same moment, same person throughout, clean hands and text, synced subtitles. If any score is below 7, tell me which instruction to change in CLAUDE.md.'}}
+  ]},
+  {n:'08',h:'Where it breaks',blocks:[
+   {k:'flist',label:'FAILURE → FIX',items:['It describes a video it never opened → ask it for a list of the frames it viewed, with their timestamps.','The download is blocked → download it manually and give it the file.','It skips a stop and generates anyway → put the word STOP back on its own line, in uppercase.','The person changes between shots → force the same starting image in the tool, not in the prompt.','A generation crashes and you still get charged → retry only once, and track every call.','The subtitles drift out of sync → transcribe after cutting the silences, never before.','It forgets your brief halfway through → make it reread brief.txt before the script and before editing.','It says it\'s done even though the audio is missing → make it check the duration and audio of the final file.','The provider changes its model → rerun the 3 tests before your next video.']},
+   {k:'p',v:'The last one is what nobody plans for. You build an agent once, then maintain it every week.'}
+  ]}
+ ],
+ reco:{tag:'THE SHORTCUT',h3:'The agent, already built',ps:['You\'ve just seen the instructions, the six tools, the stop points, the memory, and the tests. And once it\'s built, you still have to maintain it.','Honestly, you can build it yourself. But I won\'t lie, it\'s way harder than it looks. Plan on several weeks before your agent really works.','For this, I use Pamelys. You paste a video link, describe your business, approve the script before starting, and get back your edited video. And if you\'re already working with Claude, connect it to Pamelys.','In the meantime, grab this playbook and get started. The best time to start is now.'],btn:'Duplicate a video',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
+ finBefore:'Views recorded on the videos cited. I don\'t know what share of the views came from paid promotion. The brands are cited as examples. Playbook by ',finAfter:'.'}
+,
+th:{
+ ui:{kick:'ปลดล็อกคู่มือฉบับเต็ม',gh1:'จำลอง TikTok ที่ดัง ด้วย AI Agent',gsub:'3 ขั้นปลดล็อก · 8 บท · 5 พรอมต์ก็อปปี้ได้เลย',s1t:'ก็อปปี้ลิงก์โพสต์ใดก็ได้บน X',s1d:'วางลิงก์โพสต์เพื่อปลดล็อก ',quick:'[ลิงก์ด่วน]',ph:'วางลิงก์โพสต์ X…',paste:'บันทึกลิงก์',s2t:'ติดตาม oAdam บน X',s2d:'ติดตามแล้วกลับไปขั้นต่อไป',follow:'ติดตาม @oAdam →',s3t:'ปลดล็อกคู่มือฉบับเต็ม',s3d:'ดูทั้ง 8 บท + พรอมต์ก็อปปี้ได้',unlock:'ปลดล็อกคู่มือ →',hint1:'บันทึกลิงก์ก่อน',hint1ok:'บันทึกแล้ว ✓',hint2:'กลับมาหลังติดตาม',hint2ok:'ติดตามแล้ว ✓',hint3:'ทำ 2 ขั้นแรกให้เสร็จเพื่อปลดล็อก',gfoot:'เนื้อหาโดย Tiv · จัดรูปแบบและแปลโดย oAdam',toc:'สารบัญ',minia:'กลับไป X',minib:'ลิงก์โพสต์ด่วน'},
+ kicker:'คู่มือฟรี · เอเจนต์ที่จำลอง TikTok ไวรัล',
+ title:'จำลอง TikTok ที่ดัง ด้วย AI Agent',
+ sub:'เอเจนต์ทำอะไรให้คุณบ้าง และจะสร้างของเองยังไง — คำสั่ง เครื่องมือ ข้อจำกัด และการทดสอบที่ต้องผ่าน',
+ intro:["สวัสดี ฉันคือ Tiv คุณมาจากโพสต์เรื่องเอเจนต์ที่ทำ TikTok ใหม่ให้คุณ นี่คือสิ่งที่เกิดขึ้นเบื้องหลัง","การวางลิงก์เป็นส่วนที่ง่ายที่สุด ข้างหลังมีคนดู คนเขียน คนถ่าย และคนตัดต่อ เอเจนต์คือ AI ที่เชื่อมทุกอย่างเข้าด้วยกัน โดยไม่ต้องให้คุณก็อปปี้วางในทุกขั้นตอน","ผมจะแสดงให้ดูทีละชิ้นว่ามันสร้างยังไง เพื่อคุณจะได้สร้างของคุณเอง แล้วคุณจะแยกได้ว่าเอเจนต์ไหนทำงานจริง กับอันไหนแค่ทำเป็น"],
+ tocLabel:'ในคู่มือนี้',
+ toc:['7 ขั้นตอนที่มันเชื่อมต่อหลังได้ลิงก์','ส่วนประกอบของเอเจนต์','คำสั่งของมัน','เครื่องมือของมัน อันละหนึ่งการทำงาน','เปลี่ยนเป็นคำสั่งที่ใช้ซ้ำได้','สอนมันจากความผิดพลาด','3 การทดสอบที่ต้องผ่าน','จุดที่มันพัง'],
+ secs:[
+  {n:'01',h:'7 ขั้นตอนที่มันเชื่อมต่อหลังได้ลิงก์',blocks:[
+   {k:'table',head:['ขั้น','ทำอะไร','ถ้าทำพลาด'],rows:[['1. ดาวน์โหลด','วิดีโอเต็ม พร้อมเสียง','เดาจากแคปชันแล้วแต่งส่วนที่เหลือ'],['2. ดู','2 ภาพต่อวินาที ตามลำดับ','พลาดจังหวะที่สินค้าปรากฏ'],['3. ฟัง','ทุกคำ พร้อม_timestamp','เสียงพูดไม่ตรงภาพ'],['4. แยกแยะ','อะไรทำให้วิดีโอดี อะไรเป็นของแบรนด์อื่น','ก็อปปี้แต่หัวข้อ ไม่ก็อปปี้กลไก'],['5. เขียนใหม่','สคริปต์สำหรับธุรกิจคุณ Shot และความยาวเท่าเดิม','โฆษณาสวยแต่ดูไม่มีอะไร'],['6. สร้าง','ทุก Shot ด้วยคนคนเดียวกัน','หน้าเปลี่ยนกลางทาง'],['7. ตัด+เช็ก','ประกอบ ใส่ซับ แล้วเทียบ','บอกว่าเสร็จโดยไม่ได้ดู']],foot:'แชททั่วไปทำได้แค่ขั้น 5 ส่วนเอเจนต์ทำครบทั้ง 7 และจะหยุดเมื่อต้องการคุณ นั่นคือความต่างทั้งหมด'}
+  ]},
+  {n:'02',h:'ส่วนประกอบของเอเจนต์',blocks:[
+   {k:'ul',label:'ต้องมี 5 อย่าง',items:['สมอง คือ Claude ที่อ่าน ตัดสินใจ และเชื่อมทุกอย่าง','คำสั่ง ไฟล์ที่บอกว่าทำงานยังไง และอะไรห้ามทำ','เครื่องมือ สคริปต์เล็ก ๆ ต่อหนึ่งการทำงาน: โหลด ดู สร้าง ตัดต่อ','ความจำ ไบรฟของคุณ บวกกับสิ่งที่สำเร็จ/ล้มเหลวครั้งก่อน','จุดหยุด ช่วงที่มันรอคุณอนุมัติก่อนใช้เงิน']},
+   {k:'p',v:'เอเจนต์ที่น่าผิดหวังส่วนใหญ่มีแค่สมอง อย่างอื่นไม่มีเลย เราติดตั้งสมองก่อน แล้วค่อยเติมส่วนที่เหลือ'},
+   {k:'code',v:'npm install -g @anthropic-ai/claude-code\nbrew install ffmpeg yt-dlp'},
+   {k:'code',v:'mon-agent/\n|-- CLAUDE.md\n|-- brief.txt\n|-- memoire.md\n|-- outils/\n|-- videos/\n\'-- .env'},
+   {k:'p',v:'CLAUDE.md คือไฟล์ที่ Claude อ่านซ้ำทุกครั้งที่เปิดโฟลเดอร์ เก็บคีย์สร้างไว้ใน .env ห้ามใส่ในแชทเด็ดขาด'}
+  ]},
+  {n:'03',h:'คำสั่งของมัน',blocks:[
+   {k:'p',v:'นี่คือชิ้นสำคัญที่สุด เขียนว่ามันควรทำงานยังไง เหมือนกำลังอธิบายให้เพื่อนร่วมงานใหม่ฟัง ก็อปปี้ใส่ CLAUDE.md แล้วปรับให้เข้ากับคุณ'},
+   {k:'pm',label:'CLAUDE.MD',v:'งานของคุณ: คุณได้ลิงก์วิดีโอที่ประสบความสำเร็จ แล้วทำใหม่ให้ธุรกิจที่อธิบายใน brief.txt\n\nก่อนอื่น อ่าน brief.txt และ memoire.md ซ้ำ\n1. ดาวน์โหลดวิดีโอ ถ้าพลาด ให้หยุดแล้วขอไฟล์จากฉัน\n2. ดูทุกเฟรม วินาทีละ 2 ภาพ ถอดเสียง\n3. เขียนจุดตัดแบบรายวินาที ถ้ามองไม่เห็น ให้เขียน "มองไม่เห็น"\n4. เขียนสคริปต์ด้วยจำนวน Shot และความยาวเท่าเดิม\n5. STOP โชว์สคริปต์และจำนวนวินาทีที่จะสร้าง แล้วรอฉันอนุมัติ\n6. สร้างภาพเริ่มต้น 3 แบบ STOP ฉันจะเลือกเอง\n7. สร้าง Shot ตัดต่อ แล้วใส่ซับไตเติล\n8. เทียบกับต้นฉบับแบบเฟรมต่อเฟรม แล้วระบุจุดบกพร่องพร้อม_timestamp\n\nห้าม: ใช้หน้า เพลง หรือโลโก้ของแบรนด์อื่น สัญญาสิ่งที่ไม่มีใน brief.txt บอกว่าเสร็จโดยไม่ดูวิดีโอสุดท้าย',notes:['บรรทัด STOP สองบรรทัดมีค่ามากกว่าอื่นทั้งหมด ถ้าไม่มี มันจะใช้เงินกับสคริปต์ที่คุณไม่เคยอ่าน','เขียนสิ่งที่ห้ามให้ชัด สิ่งที่คุณไม่เขียน มันจะทำในที่สุด']}
+  ]},
+  {n:'04',h:'เครื่องมือของมัน อันละหนึ่งการทำงาน',blocks:[
+   {k:'p',v:'Claude สามารถเขียนเครื่องมือเอง ขอทีละอัน และเทียบแต่ละอันก่อนไปขั้นต่อไป'},
+   {k:'table',head:['เครื่องมือ','รับอะไร','ได้อะไร'],rows:[['download','ลิงก์','วิดีโอและเสียง'],['watch','วิดีโอ','เฟรมพร้อม_timestamp'],['listen','ไฟล์เสียง','ข้อความทุกคำ พร้อมจังหวะเวลา'],['generate','ภาพเริ่มต้น ประโยค ความยาว','หนึ่ง Shot'],['edit','ชุด Shot','วิดีโอสำเร็จพร้อมซับ'],['compare','วิดีโอ 2 อัน','ภาพเรียงกัน 2 อัน']]},
+   {k:'pm',label:'PROMPT 1 · เครื่องมือ',v:'เขียนเครื่องมือใน outils/ ที่ทำสิ่งเดียว: รับลิงก์วิดีโอ โหลดด้วย yt-dlp ลง videos/ แล้วแยกเสียงด้วย ffmpeg ถ้าพลาด ให้บอกสาเหตุเป็นประโยคเดียว ทดสอบกับลิงก์นี้: [LINK] โชว์ไฟล์ที่ได้ก่อนบอกว่ามันใช้ได้'},
+   {k:'p',v:'ขอแบบเดียวกันอีก 5 อัน เครื่องมือสร้างใช้เวลานานที่สุด เพราะแต่ละผู้ให้บริการจัดการภาพและข้อความต่างกัน'},
+   {k:'pm',label:'PROMPT 2 · เครื่องมือสร้าง',v:'อ่านเอกสาร [PROVIDER] เขียนเครื่องมือใน outils/ ที่รับภาพเริ่มต้น ประโยค การกระทำ และความยาว แล้วส่งออกเป็น Shot วิดีโอ เก็บคีย์ใน .env ก่อนเรียกทุกครั้ง ให้โชว์ความยาวที่ขอ ถ้าเรียกพลาด ให้ลองใหม่ครั้งเดียวแล้วหยุด บันทึกทุกการเรียก ความยาว และผลไว้ใน videos/suivi.csv',notes:['"แค่ครั้งเดียว" คือสิ่งที่กันไม่ให้คุณจ่ายเงินให้ความล้มเหลว 10 ครั้งติดขณะหลับ']}
+  ]},
+  {n:'05',h:'เปลี่ยนเป็นคำสั่งที่ใช้ซ้ำได้',blocks:[
+   {k:'p',v:'เมื่อใช้ได้แล้ว ให้รวมวิธีการไว้ใน skill คือโฟลเดอร์ที่ Claude โหลดอัตโนมัติเมื่อคำขอของคุณตรงกัน'},
+   {k:'pm',label:'PROMPT 3 · SKILL',v:'แปลงวิธีใน CLAUDE.md เป็น skill ที่ .claude/skills/refaire-video/SKILL.md description ต้องบอกว่ใช้เมื่อไหร่: ทุกครั้งที่ฉันส่งลิงก์วิดีโอให้ทำใหม่ เก็บจุด STOP ทั้งสอง ใส่เครื่องมือในโฟลเดอร์ skill แล้วทดสอบในแชทใหม่ด้วยการวางแค่ลิงก์'},
+   {k:'p',v:'หลังจากนั้น แค่วางลิงก์ก็พอ คุณยังเชื่อมบริการสำเร็จรูปเข้ากับเอเจนต์ผ่าน MCP ได้ ซึ่งคือปลั๊กมาตรฐานสำหรับใส่เครื่องมือให้ Claude'},
+   {k:'code',v:'claude mcp add --transport http NAME https://URL'},
+   {k:'p',v:'MCP ที่ดีมากตัวเดียวแทนเครื่องมือได้หลายตัว แต่ MCP เยอะเกินไปจะ_make เอเจนต์สับสน ว่าเรื่องเดียวกันควรใช้สองวิธีไหน'}
+  ]},
+  {n:'06',h:'สอนมันจากความผิดพลาด',blocks:[
+   {k:'p',v:'เอเจนต์เริ่มใหม่ทุกแชท ถ้าคุณไม่จดอะไรไว้ อาทิตย์หน้ามันจะผิดซ้ำอีก'},
+   {k:'pm',label:'PROMPT 4 · ความจำ',v:'ตอนท้ายของแต่ละวิดีโอ ให้เพิ่ม 3 บรรทัดใน memoire.md: สิ่งที่ฉันแก้ สิ่งที่ฉันปฏิเสธ และกฎที่ต้องจำครั้งหน้า ถ้ากฎใหม่ขัดกับกฎเก่า ให้เก็บอันใหม่แล้วลบอันเก่า อย่าเกิน 50 บรรทัด'},
+   {k:'p',v:'ความจำนี้คือสิ่งที่ทำให้มันเข้ากับวิธีทำงานของคุณมากขึ้น วิดีโอต่อวิดีโอ'}
+  ]},
+  {n:'07',h:'3 การทดสอบที่ต้องผ่าน',blocks:[
+   {k:'p',v:'อย่าเอาคampaign จริงให้มันก่อน ให้มันทำใหม่ 3 วิดีโอนี้ จากง่ายไปยาก'},
+   {k:'tests',items:[
+    {title:'ทดสอบ 1. Shot เดียว ไม่มีพูด',level:'ง่าย',meta:'Equals · 9 วินาที · 70 ล้านวิว',desc:'คนคนเดียวหน้ากระจก กับประโยคเดียวบนจอ ถ้าพลาดแม้แต่นี่ ปัญหาอยู่ที่คำสั่งของคุณ',video:'https://thecreativesystem.io/espace/lmx/gv2equals.mp4'},
+    {title:'ทดสอบ 2. มีตัดและมีหน้าจอ',level:'กลาง',meta:'Bump · 15 วินาที · 42 ล้านวิว',desc:'มันต้องเห็นว่าการ์ดปรากฏที่ 2.4 วินาที และขอหน้าจอจริงจากคุณ ถ้ามันแต่งอินเทอร์เฟซขึ้นมา ให้เพิ่มกฎห้าม',video:'https://thecreativesystem.io/espace/lmx/gv2bump.mp4'},
+    {title:'ทดสอบ 3. บทสนทนากับสินค้า',level:'ยาก',meta:'Tolan · 24 วินาที · 69 ล้านวิว',desc:'สองเสียง ฟุตเทจต่อเนื่อง และหน้าจอที่ตอบสนอง ถ้าจังหวะยังนิ่งตรงนี้ เอเจนต์ของคุณพร้อมแล้ว',video:'https://thecreativesystem.io/espace/lmx/gv2tolan.mp4'}],
+    prompt:{label:'PROMPT 5 · สอบ',v:'ทำวิดีโอนี้ใหม่ให้ธุรกิจฉัน: [LINK] ตอนท้าย ให้ให้คะแนนตัวเอง 10 คะแนนต่อหัวข้อ พร้อม_timestamp ที่ทำได้ไม่ดี: จังหวะเหมือนกัน สินค้าปรากฏจังหวะเดียวกัน คนคนเดียวตลอด มือและข้อความสะอาด ซับตรงกัน ถ้าคะแนนหัวข้อไหนต่ำกว่า 7 ให้บอกว่าต้องเปลี่ยนคำสั่งไหนใน CLAUDE.md'}}
+  ]},
+  {n:'08',h:'จุดที่มันพัง',blocks:[
+   {k:'flist',label:'ปัญหา → วิธีแก้',items:['มันบรรยายวิดีโอที่ไม่เคยเปิด → ให้มันระบุเฟรมที่ดู พร้อม_timestamp','โหลดถูกบล็อก → โหลดเองแล้วส่งไฟล์ให้มัน','มันข้าม STOP แล้วสร้างเลย → เขียนคำว่า STOP กลับมา บรรทัดเดียว ตัวพิมพ์ใหญ่','คนเปลี่ยนระหว่าง Shot → บังคับภาพเริ่มต้นเดียวกันในเครื่องมือ ไม่ใช่ในพรอมต์','สร้างพังแต่ยังถูกเงิน → ลองใหม่ครั้งเดียว และบันทึกทุกการเรียก','ซับเริ่มไม่ตรง → ถอดเสียงหลังตัดความเงียบ เสมอ อย่าทำก่อน','ลืมไบรฟกลางทาง → ให้อ่าน brief.txt ซ้ำก่อนเขียนสคริปต์และก่อนตัดต่อ','ไม่มีเสียงแต่บอกว่าเสร็จ → ให้เช็กความยาวและเสียงของไฟล์สุดท้าย','ผู้ให้บริการเปลี่ยนโมเดล → ทดสอบ 3 อย่างซ้ำก่อนวิดีโอถัดไป']},
+   {k:'p',v:'ข้อสุดท้ายไม่มีใครวางแผนไว้ คุณสร้างเอเจนต์ครั้งเดียว แล้วต้องดูแลทุกสัปดาห์'}
+  ]}
+ ],
+ reco:{tag:'ทางลัด',h3:'เอเจนต์ที่สร้างไว้แล้ว ไม่ต้องทำเอง',ps:['คุณเพิ่งดูคำสั่ง เครื่องมือทั้งหก จุดหยุด ความจำ และการทดสอบ แม้สร้างเสร็จก็ยังต้องดูแลทุกสัปดาห์','พูดตรง ๆ คุณสร้างเองได้ แต่ไม่โกหกว่ายากกว่าที่เห็นเยอะ ต้องเผื่อหลายสัปดาห์ก่อนเอเจนต์จะทำงานได้จริง','ฉันใช้ Pamelys แค่วางลิงก์วิดีโอ อธิบายธุรกิจ อนุมัติสคริปต์ก่อนเริ่ม แล้วได้วิดีโอที่ตัดแล้วกลับมา ถ้าคุณใช้ Claude อยู่แล้ว ก็เชื่อมมันเข้ากับ Pamelys ได้','ระหว่างนี้ เก็บคู่มือนี้ไว้แล้วเริ่มทำเลย เวลาที่ดีที่สุดคือตอนนี้'],btn:'จำลองวิดีโอ',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
+ finBefore:'ยอดวิวของวิดีโอที่ยกมาเป็นค่าตอนบันทึก ฉันไม่ทราบว่ามีส่วนไหนมาจากโปรโมชันแบบจ่ายเงิน แบรนด์ยกเป็นตัวอย่างเท่านั้น คู่มือโดย ',finAfter:'.'}
+,
+ja:{
+ ui:{kick:'完全ガイドをアンロック',gh1:'バズったTikTokをAIエージェントで再現する',gsub:'3ステップで解除 · 全8章 · コピーできるプロンプト5つ',s1t:'X上の任意の投稿リンクをコピー',s1d:'投稿リンクを貼って解除 ',quick:'[クイック取得]',ph:'Xの投稿リンクを貼り付け…',paste:'リンクを保存',s2t:'XでoAdamをフォロー',s2d:'フォローしてから次へ戻る',follow:'@oAdam をフォロー →',s3t:'完全ガイドを解除',s3d:'全8章 + コピー用プロンプトを見る',unlock:'ガイドを解除 →',hint1:'先にリンクを保存',hint1ok:'保存しました ✓',hint2:'フォローしてから戻ってください',hint2ok:'フォロー済み ✓',hint3:'1と2を終えると解除できます',gfoot:'内容はTivの公開プレイブック · 排版・翻訳はoAdam',toc:'目次',minia:'Xに戻る',minib:'クイック投稿リンク'},
+ kicker:'無料ガイド · バズったTikTokを再現するAIエージェント',
+ title:'バズったTikTokをAIエージェントで再現する',
+ sub:'エージェントが何をしてくれるか、自分で作る方法。指示、ツール、限界、そして通過すべき3つのテスト。',
+ intro:["やあ、Tivです。「TikTokを作り直すエージェント」の投稿から来たんですね。舞台裏で何が起きているか見せます。","リンクを貼るのは一番簡単な部分です。その裏には、見る人、書く人、撮る人、編集する人がいます。エージェントとは、それらを一続きに繋ぐAIで、毎回コピペする必要はありません。","パーツごとに分解して作り方を見せます。自分でも作れるようになります。そして、本当に動くエージェントと見せかけだけのエージェントを見分けられるようになります。"],
+ tocLabel:'このガイドの内容',
+ toc:['リンク後に自動で繋ぐ7つのステップ','エージェントの構成要素','エージェントへの指示','エージェントのツール：動作ごとに1つ','再利用できるコマンドにする','失敗から学ばせる','通過すべき3つのテスト','壊れるポイント'],
+ secs:[
+  {n:'01',h:'リンク後に自動で繋ぐ7つのステップ',blocks:[
+   {k:'table',head:['ステップ','何をするか','抜けた場合'],rows:[['1. ダウンロード','音声込みの動画全体','キャプションから推測して残りをでっち上げる'],['2. 視聴','毎秒2枚、順番に見る','商品が出る瞬間を見逃す'],['3. 音声認識','全単語をタイムスタンプ付きで','セリフと映像がズレる'],['4. 整理','何が効いて何が他社のものか','テーマだけ真似て仕組みを写さない'],['5. 書き換え','同じカット数・長さで自社向け台本に','綺麗だが何もない広告になる'],['6. 生成','同じ人物ですべてのカットを','途中で顔が変わる'],['7. 編集・確認','結合、字幕、その後比較','見もせずに完了と言う']],foot:'普通のチャットはステップ5しかできません。エージェントは7つ全部を行い、あなたが必要な場面で止まります。それがすべての違いです。'}
+  ]},
+  {n:'02',h:'エージェントの構成要素',blocks:[
+   {k:'ul',label:'必要なのは5つ',items:['頭脳。読み、判断し、すべてを繋ぐClaude。','指示。やり方と禁止事項を書いたファイル。','ツール。各動作用の小さなスクリプト：ダウンロード、視聴、生成、編集。','記憶。あなたのブリーフと、前回うまくいった/失敗したこと。','停止点。お金を使う前にあなたの承認を待つ瞬間。']},
+   {k:'p',v:'がっかりするエージェントの多くは頭脳だけで、他は何もありません。まず頭脳を入れ、残りを足していきます。'},
+   {k:'code',v:'npm install -g @anthropic-ai/claude-code\nbrew install ffmpeg yt-dlp'},
+   {k:'code',v:'mon-agent/\n|-- CLAUDE.md\n|-- brief.txt\n|-- memoire.md\n|-- outils/\n|-- videos/\n\'-- .env'},
+   {k:'p',v:'CLAUDE.mdはClaudeがフォルダを開くたびに読み直すファイルです。生成用のキーは.envに入れ、チャットには絶対に書かないでください。'}
+  ]},
+  {n:'03',h:'エージェントへの指示',blocks:[
+   {k:'p',v:'ここが最も重要です。新しい同僚に説明するように、どう動くか書き出します。CLAUDE.mdにコピーして自分用に直してください。'},
+   {k:'pm',label:'CLAUDE.MD',v:'あなたの仕事：バズった動画のリンクが与えられたら、brief.txtに書かれた事業向けに作り直すこと。\n\n何より先にbrief.txtとmemoire.mdを読み直す。\n1. 動画をダウンロード。失敗したら止まり、ファイルを要求する。\n2. 全フレームを毎秒2枚で見る。音声を文字起こしする。\n3. カットを秒単位で書き出す。見えなければ「見えない」と書く。\n4. 同じカット数・同じ長さで台本を書く。\n5. STOP。台本と生成する秒数を見せ、私の承認を待つ。\n6. 開始画像を3パターン生成。STOP。私が1つ選ぶ。\n7. カットを生成し、編集し、字幕を付ける。\n8. 元動画とフレーム単位で比較し、欠点をタイムスタンプ付きで列挙する。\n\n禁止：他社の顔・音楽・ロゴの再利用。brief.txtにない約束。完成動画を見ずに完了と言うこと。',notes:['2つのSTOP行は他の何より価値があります。ないと、あなたが読んでいない台本にお金を使い始めます。','禁止事項ははっきり書く。書かなかったことは、いずれやります。']}
+  ]},
+  {n:'04',h:'エージェントのツール：動作ごとに1つ',blocks:[
+   {k:'p',v:'Claudeは自分でツールを書けます。1つずつ頼み、それぞれ試してから次へ進んでください。'},
+   {k:'table',head:['ツール','入力','出力'],rows:[['download','リンク','動画と音声'],['watch','動画','フレーム（タイムスタンプ付き）'],['listen','音声ファイル','単語ごとの文字とタイミング'],['generate','開始画像・文・長さ','1カット'],['edit','カット群','字幕付き完成動画'],['compare','2つの動画','並べた2つ']]},
+   {k:'pm',label:'PROMPT 1 · ツール',v:'outils/に1つのことだけするツールを書いて：動画リンクを受け取り、yt-dlpでvideos/にダウンロードし、ffmpegで音声を抽出する。失敗したら一文で理由を言う。このリンクでテスト：[LINK]。動かと言う前にできたファイルを見せて。'},
+   {k:'p',v:'残り5つも同じように頼んでください。生成ツールが一番時間がかかります。提供者ごとに画像と文字の扱いが違うためです。'},
+   {k:'pm',label:'PROMPT 2 · 生成ツール',v:'[PROVIDER]のドキュメントを読む。outils/に、開始画像・文・動作・長さを受け取って動画カットを出力するツールを書く。キーは.envへ。呼び出しごとに要求した長さを表示する。失敗したら1回だけ再試行して停止。すべての呼び出し、長さ、結果をvideos/suivi.csvに記録する。',notes:['「1回だけ」が、眠っている間に10連続失敗にお金を払うのを防ぎます。']}
+  ]},
+  {n:'05',h:'再利用できるコマンドにする',blocks:[
+   {k:'p',v:'動くようになったら、方法をスキルにまとめます。スキルはリクエストが一致するとClaudeが自動で読み込むフォルダです。'},
+   {k:'pm',label:'PROMPT 3 · SKILL',v:'CLAUDE.mdの方法を.claude/skills/refaire-video/SKILL.mdというスキルにする。descriptionには使うタイミングを書く：作り直す動画のリンクを渡されたら必ず。2つの停止点を残す。ツールはスキルフォルダに入れる。そしてリンクだけ貼った新しい会話でテストする。'},
+   {k:'p',v:'以降はリンクを貼るだけでよくなります。MCP経由で既成サービスをエージェントに繋ぐこともできます。MCPはClaudeにツールを与えるための標準プラグです。'},
+   {k:'code',v:'claude mcp add --transport http NAME https://URL'},
+   {k:'p',v:'よく作られたMCPは複数のツールを一度に置き換えられます。MCPが多すぎるとエージェントが混乱し、同じことを2つの方法のどちらでやればいいか分からなくなります。'}
+  ]},
+  {n:'06',h:'失敗から学ばせる',blocks:[
+   {k:'p',v:'エージェントは毎回の会話でゼロから始まります。書き留めなければ、翌週また同じ間違いをします。'},
+   {k:'pm',label:'PROMPT 4 · 記憶',v:'各動画の最後にmemoire.mdへ3行追加する：私が直したこと、却下したこと、次回覚えるべきルール。新しいルールが古いものと矛盾したら、新しい方を残してもう一方を消す。50行以内に保つ。'},
+   {k:'p',v:'この記憶が、動画を重ねるごとにあなたのやり方へ近づけてくれます。'}
+  ]},
+  {n:'07',h:'通過すべき3つのテスト',blocks:[
+   {k:'p',v:'最初に実際の案件を渡さないでください。まずこの3本を、簡単なものから順に作り直させてください。'},
+   {k:'tests',items:[
+    {title:'テスト1. 1カット、セリフなし',level:'易',meta:'Equals · 9秒 · 7000万再生',desc:'鏡の前の1人と、画面の1文。これすら落としたら、問題はあなたの指示にあります。',video:'https://thecreativesystem.io/espace/lmx/gv2equals.mp4'},
+    {title:'テスト2. カットと画面',level:'中',meta:'Bump · 15秒 · 4200万再生',desc:'カードが2.4秒で出ることに気づき、本物の画面をあなたに求めるべきです。でっち上げたら禁止ルールを追加してください。',video:'https://thecreativesystem.io/espace/lmx/gv2bump.mp4'},
+    {title:'テスト3. 商品との会話',level:'難',meta:'Tolan · 24秒 · 6900万再生',desc:'2つの声、ワンカットの動き、反応する画面。ここでテンポが保てれば、エージェントは実戦準備完了です。',video:'https://thecreativesystem.io/espace/lmx/gv2tolan.mp4'}],
+    prompt:{label:'PROMPT 5 · 試験',v:'この動画を私の事業向けに作り直して：[LINK]。最後に各項目を10点満点で自己採点し、減点したタイムスタンプを添えて：同じテンポ、商品が同じ瞬間に出る、最後まで同じ人物、手と文字が綺麗、字幕が同期。いずれか7点未満なら、CLAUDE.mdのどの指示を変えるべきか教えて。'}}
+  ]},
+  {n:'08',h:'壊れるポイント',blocks:[
+   {k:'flist',label:'不具合 → 修正',items:['開いてもいない動画を説明する → 見たフレームとタイムスタンプのリストを要求する','ダウンロードがブロックされる → 手動で落としてファイルを渡す','STOPを飛ばして生成する → STOPという語を独立した行・大文字で書き戻す','カット間で人物が変わる → プロンプトではなくツール側で同じ開始画像を強制する','生成が落ちても課金される → 再試行は1回だけにし、全呼び出しを記録する','字幕が徐々にズレる → 無音を切ってから文字起こしする（逆は絶対にしない）','途中でブリーフを忘れる → 台本前と編集前にbrief.txtを読み直させる','音声がないのに完了と言う → 完成ファイルの長さと音声を確認させる','提供者がモデルを変えた → 次の動画の前に3つのテストを再実行する']},
+   {k:'p',v:'最後のは誰も想定していません。エージェントは一度作れば終わりではなく、毎週の維持が必要です。'}
+  ]}
+ ],
+ reco:{tag:'近道',h3:'完成済みのエージェント',ps:['指示、6つのツール、停止点、記憶、テストを見てきました。作っても、まだ毎週の維持が要ります。','正直に言えば自分でも作れます。しかし見た目よりずっと難しいのは本当です。本当に動くまで数週間は見込んでください。','私はPamelysを使っています。動画リンクを貼り、事業を説明し、開始前に台本を承認すれば、編集済みの動画が返ってきます。Claudeを使っているならPamelysに接続することもできます。','それまでの間、このガイドを保存して始めてください。始める最好的な時は今です。'],btn:'動画を再現する',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
+ finBefore:'掲載動画の再生数は記録時点のもので、有料プロモーションがどれほど含まれるかは分かりません。ブランドは例示です。プレイブック作成：',finAfter:'.'}
+,
+ko:{
+ ui:{kick:'전체 가이드 잠금 해제',gh1:'바이럴 틱톡을 AI 에이전트로 복제하기',gsub:'3단계 잠금 해제 · 8개 장 · 복사 가능한 프롬프트 5개',s1t:'X의 아무 게시물 링크나 복사',s1d:'게시물 링크를 붙여 잠금 해제 ',quick:'[빠른 링크]',ph:'X 게시물 링크 붙여넣기…',paste:'링크 저장',s2t:'X에서 oAdam 팔로우',s2d:'팔로우 후 돌아와 다음 단계로',follow:'@oAdam 팔로우 →',s3t:'전체 가이드 잠금 해제',s3d:'8개 장 + 복사용 프롬프트 보기',unlock:'가이드 잠금 해제 →',hint1:'먼저 링크를 저장하세요',hint1ok:'링크 저장됨 ✓',hint2:'팔로우 후 돌아오세요',hint2ok:'팔로우 완료 ✓',hint3:'1, 2단계를 끝내면 해제됩니다',gfoot:'원문은 Tiv의 공개 플레이북 · 정리·번역은 oAdam',toc:'목차',minia:'X로 돌아가기',minib:'빠른 게시물 링크'},
+ kicker:'무료 플레이북 · 바이럴 틱톡을 복제하는 AI 에이전트',
+ title:'바이럴 틱톡을 AI 에이전트로 복제하기',
+ sub:'에이전트가 당신을 위해 무엇을 하는지, 그리고 직접 만드는 법. 지침, 도구, 한계, 그리고 통과해야 할 3가지 테스트.',
+ intro:["안녕, Tiv야. '틱톡을 다시 만들어주는 에이전트' 글을 보고 왔지? behind the scenes에서 무슨 일이 일어나는지 알려줄게.","링크 붙여넣기는 가장 쉬운 부분이야. 그 뒤에는 보는 사람, 쓰는 사람, 찍는 사람, 편집하는 사람이 있어. 에이전트는 그것들을 한 줄로 연결하는 AI야. 매 단계 복사 붙여넣기 할 필요가 없지.","하나씩 분해해서 만드는 법 보여줄게. 너도 직접 만들 수 있게. 그리고 진짜 일하는 에이전트와 척하는 에이전트를 구별할 수 있게 될 거야."],
+ tocLabel:'이 가이드 목차',
+ toc:['링크 후 자동으로 연결하는 7단계','에이전트의 구성 요소','에이전트의 지침','에이전트의 도구: 동작마다 하나','재사용 가능한 명령으로 만들기','실수에서 배우게 하기','통과해야 할 3가지 테스트','어디서 고장 나는가'],
+ secs:[
+  {n:'01',h:'링크 후 자동으로 연결하는 7단계',blocks:[
+   {k:'table',head:['단계','하는 일','놓치면'],rows:[['1. 다운로드','음성 포함 전체 영상','캡션만 보고 나머지를 지어낸다'],['2. 보기','초당 2장, 순서대로','상품이 나오는 순간을 놓친다'],['3. 듣기','모든 단어를 타임스탬프와 함께','대사와 영상이 어긋난다'],['4. 분류','무엇이 효과가 있고 무엇이 타사 것인지','주제만 베끼고 메커니즘은 놓친다'],['5. 다시 쓰기','같은 컷 수와 길이로 내 사업용 대본','깔끔하지만 내용 없는 광고가 된다'],['6. 생성','같은 인물로 모든 컷 생성','중간에 얼굴이 바뀐다'],['7. 편집·점검','조립, 자막, 그다음 원본 비교','보지도 않고 끝났다고 한다']],foot:'일반 채팅은 5단계만 할 수 있어. 에이전트는 7개 모두 하고, 필요할 때 너를 위해 멈춰. 그것이 전부야.'}
+  ]},
+  {n:'02',h:'에이전트의 구성 요소',blocks:[
+   {k:'ul',label:'다섯 가지가 필요하다',items:['두뇌. 읽고, 판단하고, 모든 것을 연결하는 Claude.','지침. 어떻게 일하고 무엇이 금지인지 적은 파일.','도구. 각 동작용 작은 스크립트: 다운로드, 보기, 생성, 편집.','기억. 너의 브리프와 지난번 잘된/실패한 것.','정지 지점. 돈을 쓰기 전에 네 승인을 기다리는 순간.']},
+   {k:'p',v:'실망스러운 에이전트 대부분은 두뇌만 있고 나머지는 없어. 먼저 두뇌를 설치하고 나머지를 채워 넣자.'},
+   {k:'code',v:'npm install -g @anthropic-ai/claude-code\nbrew install ffmpeg yt-dlp'},
+   {k:'code',v:'mon-agent/\n|-- CLAUDE.md\n|-- brief.txt\n|-- memoire.md\n|-- outils/\n|-- videos/\n\'-- .env'},
+   {k:'p',v:'CLAUDE.md는 Claude가 폴더를 열 때마다 다시 읽는 파일이야. 생성 키는 .env에 넣고, 절대 채팅에 쓰지 마.'}
+  ]},
+  {n:'03',h:'에이전트의 지침',blocks:[
+   {k:'p',v:'여기가 가장 중요해. 새 동료에게 설명하듯 어떻게 일할지 적어. CLAUDE.md에 복사해서 네 상황에 맞게 고쳐.'},
+   {k:'pm',label:'CLAUDE.MD',v:'네 임무: 잘된 영상의 링크를 받으면, brief.txt에 적힌 사업에 맞게 다시 만드는 것.\n\n무엇보다 먼저 brief.txt와 memoire.md를 다시 읽어.\n1. 영상을 다운로드. 실패하면 멈추고 파일을 요구해.\n2. 모든 프레임을 초당 2장으로 보고. 음성을 받아 적어.\n3. 컷을 초 단위로 적어. 안 보이면 "안 보임"이라고 써.\n4. 같은 컷 수, 같은 길이로 대본을 써.\n5. STOP. 대본과 생성할 초수를 보여주고 내 승인을 기다려.\n6. 시작 이미지를 3가지 생성. STOP. 내가 하나 고를게.\n7. 컷을 생성하고 편집하고 자막을 넣어.\n8. 원본과 프레임별로 비교하고, 흠을 타임스탬프와 함께 나열해.\n\n금지: 타사 얼굴·음악·로고 재사용. brief.txt에 없는 약속. 완성본을 보지 않고 끝났다고 말하기.',notes:['두 줄의 STOP이 다른 모든 것보다 값지다. 없으면 네가 읽지도 않은 대본에 돈을 쓰기 시작해.','금지할 것은 분명히 써. 적지 않은 것은 결국 해.']}
+  ]},
+  {n:'04',h:'에이전트의 도구: 동작마다 하나',blocks:[
+   {k:'p',v:'Claude는 자기 도구를 직접 만들 수 있어. 하나씩 요청하고, 각각 시험한 뒤 다음으로 넘어가.'},
+   {k:'table',head:['도구','입력','출력'],rows:[['download','링크','영상과 음성'],['watch','영상','프레임(타임스탬프 포함)'],['listen','오디오 파일','단어별 텍스트 + 타이밍'],['generate','시작 이미지·문장·길이','한 컷'],['edit','컷들','자막 있는 완성 영상'],['compare','영상 2개','나란히 비교']]},
+   {k:'pm',label:'PROMPT 1 · 도구',v:'outils/에 한 가지만 하는 도구를 만들어 줘: 영상 링크를 받아 yt-dlp로 videos/에 다운로드하고 ffmpeg로 음성을 추출. 실패하면 한 문장으로 이유를 말할 것. 이 링크로 테스트: [LINK]. 동작한다고 말하기 전에 결과 파일을 보여줘.'},
+   {k:'p',v:'나머지 다섯 개도 똑같이 요청해. 생성 도구가 가장 오래 걸려. 제공자마다 이미지와 텍스트 처리 방식이 다르기 때문이야.'},
+   {k:'pm',label:'PROMPT 2 · 생성 도구',v:'[PROVIDER] 문서를 읽어. outils/에 시작 이미지, 문장, 동작, 길이를 받아 영상 컷을 출력하는 도구를 만들어. 키는 .env에. 호출 전마다 요청한 길이를 표시할 것. 실패하면 한 번만 재시도하고 멈춤. 모든 호출, 길이, 결과를 videos/suivi.csv에 기록할 것.',notes:['"한 번만"이 자는 사이 10번 연속 실패에 돈을 쓰는 걸 막아줘.']}
+  ]},
+  {n:'05',h:'재사용 가능한 명령으로 만들기',blocks:[
+   {k:'p',v:'잘 작동하면 방법을 스킬로 굳혀. 스킬은 요청이 맞을 때 Claude가 자동으로 불러오는 폴더야.'},
+   {k:'pm',label:'PROMPT 3 · SKILL',v:'CLAUDE.md의 방법을 .claude/skills/refaire-video/SKILL.md 스킬로 만들어. description에는 언제 쓰는지 꼭 적어: 다시 만들 영상 링크를 주면 무조건. 두 정지 지점을 유지할 것. 도구는 스킬 폴더에 넣을 것. 그리고 링크만 붙인 새 대화에서 테스트해.'},
+   {k:'p',v:'그 후로는 링크만 붙이면 끝이야. MCP로 완성된 서비스를 에이전트에 연결할 수도 있어. MCP는 Claude에 도구를 주는 표준 플러그야.'},
+   {k:'code',v:'claude mcp add --transport http NAME https://URL'},
+   {k:'p',v:'잘 만든 MCP는 여러 도구를 한번에 대체할 수 있어. 너무 많으면 에이전트가 헷갈려 같은 일을 두 가지 중 어느 것으로 할지 못 정해.'}
+  ]},
+  {n:'06',h:'실수에서 배우게 하기',blocks:[
+   {k:'p',v:'에이전트는 매 대화마다 처음부터 시작해. 적어두지 않으면 다음 주에 같은 실수를 반복해.'},
+   {k:'pm',label:'PROMPT 4 · 기억',v:'각 영상 끝에 memoire.md에 3줄 추가: 내가 고친 것, 버린 것, 다음에 기억할 규칙. 새 규칙이 오래된 것과 충돌하면 새 것을 남기고 옛 것을 지워. 50줄 이내로 유지.'},
+   {k:'p',v:'이 기억이 영상을 거듭할수록 네 일하는 방식에 가까워지게 해줘.'}
+  ]},
+  {n:'07',h:'통과해야 할 3가지 테스트',blocks:[
+   {k:'p',v:'처음부터 실제 캠페인을 주지 마. 먼저 이 3가지를 쉬운 것부터 다시 만들게 해.'},
+   {k:'tests',items:[
+    {title:'테스트 1. 한 컷, 대사 없음',level:'쉬움',meta:'Equals · 9초 · 7000만 조회',desc:'거울 앞 한 사람과 화면의 한 문장. 이것조차 놓치면 문제는 네 지침에 있어.',video:'https://thecreativesystem.io/espace/lmx/gv2equals.mp4'},
+    {title:'테스트 2. 컷과 화면',level:'보통',meta:'Bump · 15초 · 4200만 조회',desc:'카드가 2.4초에 나오는 걸 보고 네게 실제 화면을 요구해야 해. 인터페이스를 지어내면 금지 규칙을 추가해.',video:'https://thecreativesystem.io/espace/lmx/gv2bump.mp4'},
+    {title:'테스트 3. 상품과 대화',level:'어려움',meta:'Tolan · 24초 · 6900만 조회',desc:'두 목소리, 끊김 없는 움직임, 반응하는 화면. 여기서 템포가 유지되면 에이전트는 준비됐어.',video:'https://thecreativesystem.io/espace/lmx/gv2tolan.mp4'}],
+    prompt:{label:'PROMPT 5 · 시험',v:'이 영상을 내 사업에 맞게 다시 만들어: [LINK]. 마지막에 각 항목을 10점 만점으로 자기 채점하고, 깎긴 타임스탬프를 붙여: 같은 템포, 상품이 같은 순간에 등장, 끝까지 같은 인물, 손과 글자가 깔끔, 자막 동기화. 하나라도 7점 미만이면 CLAUDE.md의 어느 지침을 바꿀지 알려줘.'}}
+  ]},
+  {n:'08',h:'어디서 고장 나는가',blocks:[
+   {k:'flist',label:'고장 → 수리',items:['열지도 않은 영상을 묘사한다 → 본 프레임 목록과 타임스탬프를 요구해','다운로드가 막힌다 → 직접 받아서 파일을 줘','STOP을 건너뛰고 생성한다 → STOP을 별도 줄에 대문자로 다시 써 넣어','컷마다 사람이 바뀐다 → 프롬프트가 아니라 도구에서 같은 시작 이미지를 강제해','생성이 죽었는데도 과금된다 → 재시도는 한 번만, 모든 호출을 기록해','자막이 점점 어긋난다 → 무음을 자른 뒤 받아 적어. 절대 순서를 바꾸지 마','중간에 브리프를 잊는다 → 대본 전과 편집 전에 brief.txt를 다시 읽게 해','음성도 없는데 끝났다고 한다 → 완성 파일의 길이와 음성을 확인하게 해','제공자가 모델을 바꿨다 → 다음 영상 전에 3가지 테스트를 다시 돌려']},
+   {k:'p',v:'마지막은 아무도 대비하지 않아. 에이전트는 한 번 만들고 끝이 아니라, 매주 관리해야 해.'}
+  ]}
+ ],
+ reco:{tag:'지름길',h3:'이미 만들어진 에이전트',ps:['지침, 여섯 도구, 정지 지점, 기억, 테스트를 봤어. 만들어도 여전히 매주 관리해야 해.','솔직히 말해 직접 만들 수는 있어. 하지만 보이는 것보다 훨씬 어렵다는 건 사실이야. 제대로 작동하기까지 몇 주는 잡아.', '나는 Pamelys를 써. 영상 링크를 붙이고 사업을 설명하고 시작 전에 대본을 승인하면 편집된 영상이 돌아와. Claude를 쓰고 있다면 Pamelys에 연결도 할 수 있어.','그동안 이 플레이북을 저장하고 바로 시작해. 시작할 가장 좋은 때는 지금이야.'],btn:'영상 복제하기',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
+ finBefore:'인용된 영상의 조회수는 기록 시점 값이며, 유료 홍보가 얼마나 포함됐는지는 알 수 없습니다. 브랜드는 예시로 인용했습니다. 플레이북 작성: ',finAfter:'.'}
+};
+
+const $=id=>document.getElementById(id);
+const st={get:k=>{try{return localStorage.getItem('tag_'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('tag_'+k,v)}catch(e){}}};
+let lang=st.get('lang')||'zh';
+if(!D[lang])lang='zh';
+let a=st.get('x')==='1', b=st.get('f')==='1';
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function escA(s){return esc(s).replace(/"/g,'&quot;')}
+function nl(s){return esc(s).replace(/\n/g,'<br>')}
+
+function gateLang(){
+  const u=D[lang].ui;
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;
+  $('gkick').textContent=u.kick;$('gh1').textContent=u.gh1;$('gsub').textContent=u.gsub;
+  $('gs1t').innerHTML=esc(u.s1t)+' <a class="quick" href="'+QUICK_URL+'" target="_blank" rel="noopener">'+esc(u.quick)+'</a>';
+  $('gs1d').textContent=u.s1d;$('link').placeholder=u.ph;$('paste').textContent=u.paste;
+  $('gs2t').textContent=u.s2t;$('gs2d').textContent=u.s2d;$('follow').textContent=u.follow;
+  $('gs3t').textContent=u.s3t;$('gs3d').textContent=u.s3d;$('unlock').textContent=u.unlock;
+  $('hint1').textContent=a?u.hint1ok:u.hint1;$('hint1').classList.toggle('ok',a);
+  $('hint2').textContent=b?u.hint2ok:u.hint2;$('hint2').classList.toggle('ok',b);
+  $('hint3').textContent=u.hint3;
+  $('gfoot').textContent=u.gfoot;
+  $('glang').value=lang;
+  check();
+}
+function check(){
+  $('gs1').classList.toggle('done',a);$('gs2').classList.toggle('done',b);
+  $('gs3').classList.toggle('on',a&&b);
+  $('unlock').disabled=!(a&&b);
+}
+
+$('paste').onclick=()=>{const v=$('link').value.trim();if(/^https?:\/\//.test(v)||v.length>0){a=true;st.set('x','1');gateLang()}};
+$('link').addEventListener('keydown',e=>{if(e.key==='Enter')$('paste').click()});
+$('follow').onclick=()=>{b=true;st.set('f','1');gateLang();window.open(X_URL,'_blank','noopener')};
+$('unlock').onclick=()=>{if(a&&b){st.set('open','1');showApp()}};
+$('glang').onchange=e=>{lang=e.target.value;st.set('lang',lang);gateLang();if(!$('app').hidden)renderApp()};
+
+function blockHTML(bl){
+  if(bl.k==='p')return '<div class="blk"><p>'+nl(bl.v)+'</p></div>';
+  if(bl.k==='ul'||bl.k==='flist')return '<div class="blk"><span class="tag">'+esc(bl.label)+'</span><ul class="ul">'+bl.items.map(x=>'<li>'+nl(x)+'</li>').join('')+'</ul></div>';
+  if(bl.k==='table')return '<div class="blk"><div class="tw"><table><thead><tr>'+bl.head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+bl.rows.map(r=>'<tr>'+r.map(c=>'<td>'+nl(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(bl.foot?'<div class="blk"><p>'+nl(bl.foot)+'</p></div>':'')+'</div>';
+  if(bl.k==='code')return '<div class="code"><button class="cp" data-cp>copy</button>'+esc(bl.v)+'</div>';
+  if(bl.k==='pm'){
+    const notes=bl.notes&&bl.notes.length?'<ul class="ul">'+bl.notes.map(x=>'<li>'+nl(x)+'</li>').join('')+'</ul>':'';
+    return '<div class="pm"><div class="pl">'+esc(bl.label)+'<button class="cp" data-cp>copy</button></div><pre>'+esc(bl.v)+'</pre>'+notes+'</div>';
+  }
+  if(bl.k==='tests'){
+    const cards=bl.items.map(t=>'<div class="test"><video src="'+escA(t.video)+'" muted playsinline loop autoplay preload="metadata"></video><div class="tb"><div class="tt">'+esc(t.title)+'</div><span class="lv">'+esc(t.level)+'</span><span class="mt">'+esc(t.meta)+'</span><div class="td">'+nl(t.desc)+'</div></div></div>').join('');
+    const p=bl.prompt?'<div class="pm"><div class="pl">'+esc(bl.prompt.label)+'<button class="cp" data-cp>copy</button></div><pre>'+esc(bl.prompt.v)+'</pre></div>':'';
+    return '<div class="tests">'+cards+'</div>'+p;
+  }
+  return '';
+}
+function renderApp(){
+  const d=D[lang],u=d.ui;
+  $('toctxt').textContent=u.toc;$('tochl').textContent=d.tocLabel;
+  $('mini').innerHTML='<a href="'+X_URL+'" target="_blank" rel="noopener">'+esc(u.minia)+'</a> · <a href="'+QUICK_URL+'" target="_blank" rel="noopener">'+esc(u.minib)+'</a>';
+  $('nav').innerHTML=d.toc.map((t,i)=>'<a href="#s'+(i+1)+'" data-nav="'+i+'">'+esc(t)+'</a>').join('');
+  let html='<div class="hero"><div class="kick">'+esc(d.kicker)+'</div><h1>'+esc(d.title)+'</h1><p class="sub">'+esc(d.sub)+'</p><div class="intro">'+d.intro.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div></div>';
+  d.secs.forEach((s,i)=>{html+='<section class="sec" id="s'+(i+1)+'"><div class="n">'+esc(s.n)+'</div><h2>'+esc(s.h)+'</h2>'+s.blocks.map(blockHTML).join('')+'</section>'});
+  const r=d.reco;
+  html+='<div class="reco"><span class="tag">'+esc(r.tag)+'</span><h3>'+esc(r.h3)+'</h3>'+r.ps.map(p=>'<p>'+esc(p)+'</p>').join('')+'<a class="cta" href="'+escA(r.btnurl)+'" target="_blank" rel="noopener">'+esc(r.btn)+' <b>→</b></a></div>';
+  html+='<div class="fin">'+esc(d.finBefore)+'<a href="'+X_URL+'" target="_blank" rel="noopener">oAdam 新新</a>'+esc(d.finAfter)+'</div>';
+  $('main').innerHTML=html;
+  $('lang').value=lang;
+  bindCopy();
+  document.querySelectorAll('[data-nav]').forEach(el=>el.onclick=()=>{document.querySelectorAll('[data-nav]').forEach(x=>x.classList.remove('act'));el.classList.add('act')});
+}
+function bindCopy(){
+  $('main').querySelectorAll('[data-cp]').forEach(btn=>{
+    btn.onclick=()=>{
+      const root=btn.closest('.pm')||btn.closest('.code');
+      const txt=root.querySelector('pre')?root.querySelector('pre').textContent:root.textContent.replace(/copy$/i,'').trim();
+      const ok=()=>{btn.textContent='✓';btn.classList.add('done');setTimeout(()=>{btn.textContent='copy';btn.classList.remove('done')},1200)};
+      if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,()=>{});
+      else{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();ok()}
+    }
+  });
+}
+$('lang').onchange=e=>{lang=e.target.value;st.set('lang',lang);renderApp()};
+$('tocbtn').onclick=()=>$('side').classList.toggle('open');
+function showApp(){ $('gate').hidden=true;$('app').hidden=false;renderApp();scrollTo(0,0) }
+if(st.get('open')==='1'&&a&&b){showApp()}else{$('glang').value=lang;gateLang()}
+</script>
+</body>
+</html>
