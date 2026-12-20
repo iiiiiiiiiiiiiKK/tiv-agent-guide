@@ -48,6 +48,12 @@ button,input,select{font:inherit}
 .ghint{margin-top:7px;font-size:12px;color:#a09788;min-height:16px}
 .ghint.ok{color:#0a8f6a}
 .gfoot{margin-top:20px;text-align:center;font-size:11.5px;color:#a69d8e}
+.gstep[hidden]{display:none}
+.gnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}
+.gnbtn{border:1px solid #0002;background:#fff;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:650;cursor:pointer;color:#333;transition:.2s}
+.gnbtn:disabled{opacity:.35;cursor:not-allowed}
+.gnbtn.pri{background:#16161a;color:#fff;border-color:#16161a}
+.gprog{font:600 12px/1 "JetBrains Mono",monospace;color:#8a8172;letter-spacing:.04em;white-space:nowrap}
 
 /* ============ APP ============ */
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px clamp(16px,4vw,32px);background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -122,7 +128,12 @@ tr:nth-child(even) td{background:#fcfcfd}
 .reco p{font-size:15px;line-height:1.68;color:#51515b;margin-top:12px;max-width:62ch}
 .cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:#16161a;color:#fff;border-radius:12px;padding:13px 18px;font-weight:650;font-size:14.5px;transition:transform .2s var(--e)}
 .cta:active{transform:scale(.97)}
+.cta.c2{background:linear-gradient(135deg,#0ea5a4,#0d8fa8)}
 .cta b{font-size:17px;line-height:1}
+.ctawrap{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px}
+.ctabox{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.ctabox .cta{margin-top:0}
+.ctasub{font:500 11px/1 "JetBrains Mono",monospace;color:#9a9aa3;padding-left:3px}
 .fin{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;line-height:1.7;color:#9a9aa3}
 .fin a{color:var(--accent);font-weight:650;border-bottom:1px dashed var(--accent)}
 @media(max-width:860px){.layout{grid-template-columns:1fr;gap:24px}.side{position:static}.side nav{display:none}.side.open nav{display:block}.side .mini{display:none}}
@@ -160,6 +171,11 @@ tr:nth-child(even) td{background:#fcfcfd}
         <div class="ghint" id="hint3"></div>
       </div>
     </div>
+    <div class="gnav">
+      <button class="gnbtn" id="gback" disabled></button>
+      <span class="gprog" id="gprog"></span>
+      <button class="gnbtn pri" id="gnext" disabled></button>
+    </div>
     <div class="gfoot" id="gfoot"></div>
   </div>
 </div>
@@ -190,7 +206,7 @@ const AVATAR='https://pbs.twimg.com/profile_images/2113759611501281280/8ONcbTIk.
 
 const D={
 zh:{
- ui:{kick:'解锁完整指南',gh1:'用 AI Agent 复刻一条爆款 TikTok',gsub:'三步解锁 · 8 章完整 playbook · 5 段可直接复制的指令',s1t:'复制 X 上任意帖子的链接',s1d:'粘贴一条帖子链接来解锁 ',quick:'[快速获取]',ph:'粘贴 X 帖子链接…',paste:'记录链接',s2t:'关注 oAdam 新新',s2d:'关注后回来继续下一步',follow:'关注 @oAdam 新新 →',s3t:'解锁完整指南',s3d:'查看全部 8 章 + 可复制指令',unlock:'解锁指南 →',hint1:'先记录一条链接',hint1ok:'链接已记录 ✓',hint2:'等你关注后回来',hint2ok:'已关注 ✓',hint3:'完成前两步即可解锁',gfoot:'内容来自 Tiv 的公开 playbook · 排版与翻译由 oAdam 新新 整理',toc:'目录',minia:'回到 X 主页',minib:'快速获取帖子'},
+ ui:{kick:'解锁完整指南',gh1:'用 AI Agent 复刻一条爆款 TikTok',gsub:'三步解锁 · 8 章完整 playbook · 5 段可直接复制的指令',s1t:'复制 X 上任意帖子的链接',s1d:'粘贴一条帖子链接来解锁 ',quick:'[快速获取]',ph:'粘贴 X 帖子链接…',paste:'记录链接',s2t:'关注 oAdam 新新',s2d:'关注后回来继续下一步',follow:'关注 @oAdam 新新 →',s3t:'解锁完整指南',s3d:'查看全部 8 章 + 可复制指令',unlock:'解锁指南 →',hint1:'先记录一条链接',hint1ok:'链接已记录 ✓',hint2:'等你关注后回来',hint2ok:'已关注 ✓',hint3:'完成前两步即可解锁',gfoot:'内容来自 Tiv 的公开 playbook · 排版与翻译由 oAdam 新新 整理',back:'← 返回',next:'下一步 →',toc:'目录',minia:'回到 X 主页',minib:'快速获取帖子'},
  kicker:'免费指南 · 帮你复刻爆款 TikTok 的 AI Agent',
  title:'用 AI Agent 复刻一条爆款 TikTok',
  sub:'这个 Agent 到底帮你做了什么，以及你如何亲手搭一个。它的指令、工具、边界，还有它必须通过的三项测试。',
@@ -245,10 +261,10 @@ zh:{
   ]}
  ],
  reco:{tag:'捷径',h3:'现成的 Agent，不用你搭',ps:['你刚看完了指令、六个工具、暂停点、记忆机制和测试。就算搭好了，还得每周维护。','说实话，你可以自己搭。但我不骗你，比看起来难多了。做好几周的准备，Agent 才真正能用。','我自己用 Pamelys。贴一条视频链接、描述你的业务、开工前批准脚本，就能拿回剪好的成片。你如果已经在用 Claude，还可以把它接到 Pamelys 上。','不管怎样，先收藏这份指南动手干。最好的开始时间就是现在。'],btn:'复刻一条视频',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
- finBefore:'所列视频播放量为记录时数据，其中有多少来自付费推广我无从得知。品牌仅作示例。指南作者：',finAfter:'。'}
+ finBefore:'所列视频播放量为记录时数据，其中有多少来自付费推广我无从得知。品牌仅作示例。指南作者：@tivollem。翻译和排版 ',finAfter:'。'}
 ,
 en:{
- ui:{kick:'UNLOCK THE FULL PLAYBOOK',gh1:'Duplicate a TikTok that worked with an AI agent',gsub:'3 steps to unlock · 8 chapters · 5 copy-ready prompts',s1t:'Copy the link of any post on X',s1d:'Paste a post link to unlock ',quick:'[Quick link]',ph:'Paste an X post link…',paste:'Save link',s2t:'Follow oAdam on X',s2d:'Follow, then come back for the next step',follow:'Follow @oAdam →',s3t:'Unlock the full guide',s3d:'8 chapters + copy-ready prompts',unlock:'Unlock guide →',hint1:'Save a link first',hint1ok:'Link saved ✓',hint2:'Come back after following',hint2ok:'Followed ✓',hint3:'Finish steps 1 & 2 to unlock',gfoot:'Content by Tiv · layout & translation by oAdam',toc:'Contents',minia:'Back to X',minib:'Quick post link'},
+ ui:{kick:'UNLOCK THE FULL PLAYBOOK',gh1:'Duplicate a TikTok that worked with an AI agent',gsub:'3 steps to unlock · 8 chapters · 5 copy-ready prompts',s1t:'Copy the link of any post on X',s1d:'Paste a post link to unlock ',quick:'[Quick link]',ph:'Paste an X post link…',paste:'Save link',s2t:'Follow oAdam on X',s2d:'Follow, then come back for the next step',follow:'Follow @oAdam →',s3t:'Unlock the full guide',s3d:'8 chapters + copy-ready prompts',unlock:'Unlock guide →',hint1:'Save a link first',hint1ok:'Link saved ✓',hint2:'Come back after following',hint2ok:'Followed ✓',hint3:'Finish steps 1 & 2 to unlock',gfoot:'Content by Tiv · layout & translation by oAdam',back:'← Back',next:'Next →',toc:'Contents',minia:'Back to X',minib:'Quick post link'},
  kicker:'Free playbook · the agent that duplicates a TikTok',
  title:'Duplicate a TikTok that worked with an AI agent',
  sub:'What the agent does for you, and how to build your own. Its instructions, tools, limits, and the tests it needs to pass.',
@@ -303,10 +319,10 @@ en:{
   ]}
  ],
  reco:{tag:'THE SHORTCUT',h3:'The agent, already built',ps:['You\'ve just seen the instructions, the six tools, the stop points, the memory, and the tests. And once it\'s built, you still have to maintain it.','Honestly, you can build it yourself. But I won\'t lie, it\'s way harder than it looks. Plan on several weeks before your agent really works.','For this, I use Pamelys. You paste a video link, describe your business, approve the script before starting, and get back your edited video. And if you\'re already working with Claude, connect it to Pamelys.','In the meantime, grab this playbook and get started. The best time to start is now.'],btn:'Duplicate a video',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
- finBefore:'Views recorded on the videos cited. I don\'t know what share of the views came from paid promotion. The brands are cited as examples. Playbook by ',finAfter:'.'}
+ finBefore:'Views recorded on the videos cited. I don\'t know what share of the views came from paid promotion. The brands are cited as examples. Playbook by @tivollem. Translation & layout by ',finAfter:'.'}
 ,
 th:{
- ui:{kick:'ปลดล็อกคู่มือฉบับเต็ม',gh1:'จำลอง TikTok ที่ดัง ด้วย AI Agent',gsub:'3 ขั้นปลดล็อก · 8 บท · 5 พรอมต์ก็อปปี้ได้เลย',s1t:'ก็อปปี้ลิงก์โพสต์ใดก็ได้บน X',s1d:'วางลิงก์โพสต์เพื่อปลดล็อก ',quick:'[ลิงก์ด่วน]',ph:'วางลิงก์โพสต์ X…',paste:'บันทึกลิงก์',s2t:'ติดตาม oAdam บน X',s2d:'ติดตามแล้วกลับไปขั้นต่อไป',follow:'ติดตาม @oAdam →',s3t:'ปลดล็อกคู่มือฉบับเต็ม',s3d:'ดูทั้ง 8 บท + พรอมต์ก็อปปี้ได้',unlock:'ปลดล็อกคู่มือ →',hint1:'บันทึกลิงก์ก่อน',hint1ok:'บันทึกแล้ว ✓',hint2:'กลับมาหลังติดตาม',hint2ok:'ติดตามแล้ว ✓',hint3:'ทำ 2 ขั้นแรกให้เสร็จเพื่อปลดล็อก',gfoot:'เนื้อหาโดย Tiv · จัดรูปแบบและแปลโดย oAdam',toc:'สารบัญ',minia:'กลับไป X',minib:'ลิงก์โพสต์ด่วน'},
+ ui:{kick:'ปลดล็อกคู่มือฉบับเต็ม',gh1:'จำลอง TikTok ที่ดัง ด้วย AI Agent',gsub:'3 ขั้นปลดล็อก · 8 บท · 5 พรอมต์ก็อปปี้ได้เลย',s1t:'ก็อปปี้ลิงก์โพสต์ใดก็ได้บน X',s1d:'วางลิงก์โพสต์เพื่อปลดล็อก ',quick:'[ลิงก์ด่วน]',ph:'วางลิงก์โพสต์ X…',paste:'บันทึกลิงก์',s2t:'ติดตาม oAdam บน X',s2d:'ติดตามแล้วกลับไปขั้นต่อไป',follow:'ติดตาม @oAdam →',s3t:'ปลดล็อกคู่มือฉบับเต็ม',s3d:'ดูทั้ง 8 บท + พรอมต์ก็อปปี้ได้',unlock:'ปลดล็อกคู่มือ →',hint1:'บันทึกลิงก์ก่อน',hint1ok:'บันทึกแล้ว ✓',hint2:'กลับมาหลังติดตาม',hint2ok:'ติดตามแล้ว ✓',hint3:'ทำ 2 ขั้นแรกให้เสร็จเพื่อปลดล็อก',gfoot:'เนื้อหาโดย Tiv · จัดรูปแบบและแปลโดย oAdam',back:'← ย้อนกลับ',next:'ถัดไป →',toc:'สารบัญ',minia:'กลับไป X',minib:'ลิงก์โพสต์ด่วน'},
  kicker:'คู่มือฟรี · เอเจนต์ที่จำลอง TikTok ไวรัล',
  title:'จำลอง TikTok ที่ดัง ด้วย AI Agent',
  sub:'เอเจนต์ทำอะไรให้คุณบ้าง และจะสร้างของเองยังไง — คำสั่ง เครื่องมือ ข้อจำกัด และการทดสอบที่ต้องผ่าน',
@@ -361,10 +377,10 @@ th:{
   ]}
  ],
  reco:{tag:'ทางลัด',h3:'เอเจนต์ที่สร้างไว้แล้ว ไม่ต้องทำเอง',ps:['คุณเพิ่งดูคำสั่ง เครื่องมือทั้งหก จุดหยุด ความจำ และการทดสอบ แม้สร้างเสร็จก็ยังต้องดูแลทุกสัปดาห์','พูดตรง ๆ คุณสร้างเองได้ แต่ไม่โกหกว่ายากกว่าที่เห็นเยอะ ต้องเผื่อหลายสัปดาห์ก่อนเอเจนต์จะทำงานได้จริง','ฉันใช้ Pamelys แค่วางลิงก์วิดีโอ อธิบายธุรกิจ อนุมัติสคริปต์ก่อนเริ่ม แล้วได้วิดีโอที่ตัดแล้วกลับมา ถ้าคุณใช้ Claude อยู่แล้ว ก็เชื่อมมันเข้ากับ Pamelys ได้','ระหว่างนี้ เก็บคู่มือนี้ไว้แล้วเริ่มทำเลย เวลาที่ดีที่สุดคือตอนนี้'],btn:'จำลองวิดีโอ',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
- finBefore:'ยอดวิวของวิดีโอที่ยกมาเป็นค่าตอนบันทึก ฉันไม่ทราบว่ามีส่วนไหนมาจากโปรโมชันแบบจ่ายเงิน แบรนด์ยกเป็นตัวอย่างเท่านั้น คู่มือโดย ',finAfter:'.'}
+ finBefore:'ยอดวิวของวิดีโอที่ยกมาเป็นค่าตอนบันทึก ฉันไม่ทราบว่ามีส่วนไหนมาจากโปรโมชันแบบจ่ายเงิน แบรนด์ยกเป็นตัวอย่างเท่านั้น คู่มือโดย @tivollem แปลและจัดรูปแบบโดย ',finAfter:'.'}
 ,
 ja:{
- ui:{kick:'完全ガイドをアンロック',gh1:'バズったTikTokをAIエージェントで再現する',gsub:'3ステップで解除 · 全8章 · コピーできるプロンプト5つ',s1t:'X上の任意の投稿リンクをコピー',s1d:'投稿リンクを貼って解除 ',quick:'[クイック取得]',ph:'Xの投稿リンクを貼り付け…',paste:'リンクを保存',s2t:'XでoAdamをフォロー',s2d:'フォローしてから次へ戻る',follow:'@oAdam をフォロー →',s3t:'完全ガイドを解除',s3d:'全8章 + コピー用プロンプトを見る',unlock:'ガイドを解除 →',hint1:'先にリンクを保存',hint1ok:'保存しました ✓',hint2:'フォローしてから戻ってください',hint2ok:'フォロー済み ✓',hint3:'1と2を終えると解除できます',gfoot:'内容はTivの公開プレイブック · 排版・翻訳はoAdam',toc:'目次',minia:'Xに戻る',minib:'クイック投稿リンク'},
+ ui:{kick:'完全ガイドをアンロック',gh1:'バズったTikTokをAIエージェントで再現する',gsub:'3ステップで解除 · 全8章 · コピーできるプロンプト5つ',s1t:'X上の任意の投稿リンクをコピー',s1d:'投稿リンクを貼って解除 ',quick:'[クイック取得]',ph:'Xの投稿リンクを貼り付け…',paste:'リンクを保存',s2t:'XでoAdamをフォロー',s2d:'フォローしてから次へ戻る',follow:'@oAdam をフォロー →',s3t:'完全ガイドを解除',s3d:'全8章 + コピー用プロンプトを見る',unlock:'ガイドを解除 →',hint1:'先にリンクを保存',hint1ok:'保存しました ✓',hint2:'フォローしてから戻ってください',hint2ok:'フォロー済み ✓',hint3:'1と2を終えると解除できます',gfoot:'内容はTivの公開プレイブック · 排版・翻訳はoAdam',back:'← 戻る',next:'次へ →',toc:'目次',minia:'Xに戻る',minib:'クイック投稿リンク'},
  kicker:'無料ガイド · バズったTikTokを再現するAIエージェント',
  title:'バズったTikTokをAIエージェントで再現する',
  sub:'エージェントが何をしてくれるか、自分で作る方法。指示、ツール、限界、そして通過すべき3つのテスト。',
@@ -419,10 +435,10 @@ ja:{
   ]}
  ],
  reco:{tag:'近道',h3:'完成済みのエージェント',ps:['指示、6つのツール、停止点、記憶、テストを見てきました。作っても、まだ毎週の維持が要ります。','正直に言えば自分でも作れます。しかし見た目よりずっと難しいのは本当です。本当に動くまで数週間は見込んでください。','私はPamelysを使っています。動画リンクを貼り、事業を説明し、開始前に台本を承認すれば、編集済みの動画が返ってきます。Claudeを使っているならPamelysに接続することもできます。','それまでの間、このガイドを保存して始めてください。始める最好的な時は今です。'],btn:'動画を再現する',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
- finBefore:'掲載動画の再生数は記録時点のもので、有料プロモーションがどれほど含まれるかは分かりません。ブランドは例示です。プレイブック作成：',finAfter:'.'}
+ finBefore:'掲載動画の再生数は記録時点のもので、有料プロモーションがどれほど含まれるかは分かりません。ブランドは例示です。プレイブック作成：@tivollem。翻訳・レイアウト：',finAfter:'.'}
 ,
 ko:{
- ui:{kick:'전체 가이드 잠금 해제',gh1:'바이럴 틱톡을 AI 에이전트로 복제하기',gsub:'3단계 잠금 해제 · 8개 장 · 복사 가능한 프롬프트 5개',s1t:'X의 아무 게시물 링크나 복사',s1d:'게시물 링크를 붙여 잠금 해제 ',quick:'[빠른 링크]',ph:'X 게시물 링크 붙여넣기…',paste:'링크 저장',s2t:'X에서 oAdam 팔로우',s2d:'팔로우 후 돌아와 다음 단계로',follow:'@oAdam 팔로우 →',s3t:'전체 가이드 잠금 해제',s3d:'8개 장 + 복사용 프롬프트 보기',unlock:'가이드 잠금 해제 →',hint1:'먼저 링크를 저장하세요',hint1ok:'링크 저장됨 ✓',hint2:'팔로우 후 돌아오세요',hint2ok:'팔로우 완료 ✓',hint3:'1, 2단계를 끝내면 해제됩니다',gfoot:'원문은 Tiv의 공개 플레이북 · 정리·번역은 oAdam',toc:'목차',minia:'X로 돌아가기',minib:'빠른 게시물 링크'},
+ ui:{kick:'전체 가이드 잠금 해제',gh1:'바이럴 틱톡을 AI 에이전트로 복제하기',gsub:'3단계 잠금 해제 · 8개 장 · 복사 가능한 프롬프트 5개',s1t:'X의 아무 게시물 링크나 복사',s1d:'게시물 링크를 붙여 잠금 해제 ',quick:'[빠른 링크]',ph:'X 게시물 링크 붙여넣기…',paste:'링크 저장',s2t:'X에서 oAdam 팔로우',s2d:'팔로우 후 돌아와 다음 단계로',follow:'@oAdam 팔로우 →',s3t:'전체 가이드 잠금 해제',s3d:'8개 장 + 복사용 프롬프트 보기',unlock:'가이드 잠금 해제 →',hint1:'먼저 링크를 저장하세요',hint1ok:'링크 저장됨 ✓',hint2:'팔로우 후 돌아오세요',hint2ok:'팔로우 완료 ✓',hint3:'1, 2단계를 끝내면 해제됩니다',gfoot:'원문은 Tiv의 공개 플레이북 · 정리·번역은 oAdam',back:'← 뒤로',next:'다음 →',toc:'목차',minia:'X로 돌아가기',minib:'빠른 게시물 링크'},
  kicker:'무료 플레이북 · 바이럴 틱톡을 복제하는 AI 에이전트',
  title:'바이럴 틱톡을 AI 에이전트로 복제하기',
  sub:'에이전트가 당신을 위해 무엇을 하는지, 그리고 직접 만드는 법. 지침, 도구, 한계, 그리고 통과해야 할 3가지 테스트.',
@@ -477,7 +493,7 @@ ko:{
   ]}
  ],
  reco:{tag:'지름길',h3:'이미 만들어진 에이전트',ps:['지침, 여섯 도구, 정지 지점, 기억, 테스트를 봤어. 만들어도 여전히 매주 관리해야 해.','솔직히 말해 직접 만들 수는 있어. 하지만 보이는 것보다 훨씬 어렵다는 건 사실이야. 제대로 작동하기까지 몇 주는 잡아.', '나는 Pamelys를 써. 영상 링크를 붙이고 사업을 설명하고 시작 전에 대본을 승인하면 편집된 영상이 돌아와. Claude를 쓰고 있다면 Pamelys에 연결도 할 수 있어.','그동안 이 플레이북을 저장하고 바로 시작해. 시작할 가장 좋은 때는 지금이야.'],btn:'영상 복제하기',btnurl:'https://pamelys.com/activer?g=agent&src=guidepb'},
- finBefore:'인용된 영상의 조회수는 기록 시점 값이며, 유료 홍보가 얼마나 포함됐는지는 알 수 없습니다. 브랜드는 예시로 인용했습니다. 플레이북 작성: ',finAfter:'.'}
+ finBefore:'인용된 영상의 조회수는 기록 시점 값이며, 유료 홍보가 얼마나 포함됐는지는 알 수 없습니다. 브랜드는 예시로 인용했습니다. 플레이북 작성: @tivollem. 번역·편집: ',finAfter:'.'}
 };
 
 const $=id=>document.getElementById(id);
@@ -485,6 +501,7 @@ const st={get:k=>{try{return localStorage.getItem('tag_'+k)}catch(e){return null
 let lang=st.get('lang')||'zh';
 if(!D[lang])lang='zh';
 let a=st.get('x')==='1', b=st.get('f')==='1';
+let gi=0;
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function escA(s){return esc(s).replace(/"/g,'&quot;')}
@@ -503,17 +520,30 @@ function gateLang(){
   $('hint3').textContent=u.hint3;
   $('gfoot').textContent=u.gfoot;
   $('glang').value=lang;
-  check();
+  $('gback').textContent=u.back;$('gnext').textContent=gi===2?u.unlock:u.next;
+  check();gshow();
 }
 function check(){
   $('gs1').classList.toggle('done',a);$('gs2').classList.toggle('done',b);
   $('gs3').classList.toggle('on',a&&b);
   $('unlock').disabled=!(a&&b);
 }
+function gateReady(){return gi===0?a:gi===1?b:(a&&b)}
+function gshow(){
+  for(let n=0;n<3;n++)$('gs'+(n+1)).hidden=(n!==gi);
+  $('gprog').textContent=(gi+1)+' / 3   '+['●○○','○●○','○○●'][gi];
+  $('gback').disabled=(gi===0);
+  const rd=gateReady();$('gnext').disabled=!rd;
+  $('gs3').classList.toggle('on',gi===2&&a&&b);
+  $('gnext').textContent=gi===2?D[lang].ui.unlock:D[lang].ui.next;
+  st.set('gi',gi);
+}
+$('gback').onclick=()=>{if(gi>0){gi--;gshow()}};
+$('gnext').onclick=()=>{if(!gateReady())return;if(gi===2){st.set('open','1');showApp();return}gi++;gshow()};
 
-$('paste').onclick=()=>{const v=$('link').value.trim();if(/^https?:\/\//.test(v)||v.length>0){a=true;st.set('x','1');gateLang()}};
+$('paste').onclick=()=>{const v=$('link').value.trim();if(/^https?:\/\//.test(v)||v.length>0){a=true;st.set('x','1');gateLang();if(gi===0){gi=1;gshow()}}};
 $('link').addEventListener('keydown',e=>{if(e.key==='Enter')$('paste').click()});
-$('follow').onclick=()=>{b=true;st.set('f','1');gateLang();window.open(X_URL,'_blank','noopener')};
+$('follow').onclick=()=>{b=true;st.set('f','1');gateLang();if(gi===1){gi=2;gshow()};window.open(X_URL,'_blank','noopener')};
 $('unlock').onclick=()=>{if(a&&b){st.set('open','1');showApp()}};
 $('glang').onchange=e=>{lang=e.target.value;st.set('lang',lang);gateLang();if(!$('app').hidden)renderApp()};
 
@@ -541,8 +571,9 @@ function renderApp(){
   let html='<div class="hero"><div class="kick">'+esc(d.kicker)+'</div><h1>'+esc(d.title)+'</h1><p class="sub">'+esc(d.sub)+'</p><div class="intro">'+d.intro.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div></div>';
   d.secs.forEach((s,i)=>{html+='<section class="sec" id="s'+(i+1)+'"><div class="n">'+esc(s.n)+'</div><h2>'+esc(s.h)+'</h2>'+s.blocks.map(blockHTML).join('')+'</section>'});
   const r=d.reco;
-  html+='<div class="reco"><span class="tag">'+esc(r.tag)+'</span><h3>'+esc(r.h3)+'</h3>'+r.ps.map(p=>'<p>'+esc(p)+'</p>').join('')+'<a class="cta" href="'+escA(r.btnurl)+'" target="_blank" rel="noopener">'+esc(r.btn)+' <b>→</b></a></div>';
-  html+='<div class="fin">'+esc(d.finBefore)+'<a href="'+X_URL+'" target="_blank" rel="noopener">oAdam 新新</a>'+esc(d.finAfter)+'</div>';
+  const ctaBox=(label,url,domain,alt)=>'<div class="ctabox"><a class="cta'+(alt?' c2':'')+'" href="'+escA(url)+'" target="_blank" rel="noopener">'+esc(label)+' <b>→</b></a><small class="ctasub">'+esc(domain)+'</small></div>';
+  html+='<div class="reco"><span class="tag">'+esc(r.tag)+'</span><h3>'+esc(r.h3)+'</h3>'+r.ps.map(p=>'<p>'+esc(p)+'</p>').join('')+'<div class="ctawrap">'+ctaBox(r.btn+'①',r.btnurl,'pamelys.com')+ctaBox(r.btn+'②','https://libtv.com','libtv.com',true)+'</div></div>';
+  html+='<div class="fin">'+esc(d.finBefore)+'<a href="'+X_URL+'" target="_blank" rel="noopener">@oAdam新新</a>'+esc(d.finAfter)+'</div>';
   $('main').innerHTML=html;
   $('lang').value=lang;
   bindCopy();
@@ -562,6 +593,7 @@ function bindCopy(){
 $('lang').onchange=e=>{lang=e.target.value;st.set('lang',lang);renderApp()};
 $('tocbtn').onclick=()=>$('side').classList.toggle('open');
 function showApp(){ $('gate').hidden=true;$('app').hidden=false;renderApp();scrollTo(0,0) }
+gi=Math.min(Math.max(+(st.get('gi')||0)||0,0),2);if(a&&!b&&gi>1)gi=1;if(!a)gi=0;
 if(st.get('open')==='1'&&a&&b){showApp()}else{$('glang').value=lang;gateLang()}
 </script>
 </body>
